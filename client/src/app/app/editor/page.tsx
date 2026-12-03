@@ -45,6 +45,7 @@ import type {
 import { PortfolioRenderer } from '@/components/templates/PortfolioRenderer';
 import { createPortfolioZip } from '@/lib/static-export';
 import { downloadDraftResume } from '@/lib/resume';
+import { ResumeReadiness } from '@/components/resume/ResumeReadiness';
 
 function SortableProjectCard({
   project,
@@ -592,6 +593,9 @@ export default function EditorPage() {
       )}
 
       {/* Split View */}
+      <div className="mx-auto max-w-[1440px] px-4 pt-4 sm:px-6">
+        <ResumeReadiness portfolio={portfolio} onImprove={(nextTab) => setTab(nextTab)} />
+      </div>
       <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 lg:grid-cols-12">
         {/* Left Panels */}
         <div className="space-y-4 lg:col-span-5">

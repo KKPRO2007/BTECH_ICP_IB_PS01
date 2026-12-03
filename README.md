@@ -5,6 +5,8 @@
 [![Live App](https://img.shields.io/badge/Live_App-gitfolio--web.vercel.app-C6FF3D?style=for-the-badge&labelColor=050605)](https://gitfolio-web.vercel.app)
 [![API](https://img.shields.io/badge/API-gitfolio--api.vercel.app-C6FF3D?style=for-the-badge&labelColor=050605)](https://gitfolio-api.vercel.app/health)
 
+**🌐 Live:** https://gitfolio-web.vercel.app  **⚙️ API:** https://gitfolio-api.vercel.app/api/v1
+
 ![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![Express](https://img.shields.io/badge/Express-4-000?logo=express) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-r3f-000?logo=threedotjs) ![Tests](https://img.shields.io/badge/tests-28%20passing-C6FF3D)
 
 > Generated portfolios carry the footer note *"Generated from public GitHub data."*

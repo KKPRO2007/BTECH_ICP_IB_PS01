@@ -102,6 +102,7 @@ export interface PortfolioData {
   sections: PortfolioSection[];
   templateId: TemplateKey;
   theme: ThemeConfig;
+  resumeLayout?: 'classic' | 'modern';
   lastSyncedAt?: string | null;
   snapshot?: SnapshotData | null;
 }

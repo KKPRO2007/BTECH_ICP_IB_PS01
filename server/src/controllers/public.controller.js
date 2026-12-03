@@ -81,7 +81,7 @@ export async function downloadPublicResumePdf(req, res, next) {
       withSnapshot: true,
     });
 
-    const pdfBuffer = await generateResumePdfBuffer(portfolio.toJSON());
+    const pdfBuffer = await generateResumePdfBuffer(portfolio.toJSON(), { layout: req.query.layout });
 
     await Event.create({
       portfolioId: portfolio._id,

@@ -262,6 +262,7 @@ export default function EditorPage() {
           sections: next.sections,
           templateId: next.templateId,
           theme: next.theme,
+          resumeLayout: next.resumeLayout,
         }),
       });
       setPortfolio(res.portfolio);
@@ -1068,6 +1069,25 @@ export default function EditorPage() {
                       <option value="modern">Modern Sans</option>
                       <option value="editorial">Editorial Serif</option>
                       <option value="mono">Monospace</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label htmlFor="resume-layout" className="mb-1 block text-xs text-ink/70">
+                      Résumé PDF layout
+                    </label>
+                    <select
+                      id="resume-layout"
+                      value={portfolio.resumeLayout || 'classic'}
+                      onChange={(e) =>
+                        updatePortfolio((p) => ({
+                          ...p,
+                          resumeLayout: e.target.value as 'classic' | 'modern',
+                        }))
+                      }
+                      className="w-full rounded-lg border border-line bg-shell px-2.5 py-2 text-xs text-white"
+                    >
+                      <option value="classic">Classic (black &amp; white)</option>
+                      <option value="modern">Modern (accent header)</option>
                     </select>
                   </div>
                 </div>

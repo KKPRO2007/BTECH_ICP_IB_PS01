@@ -167,6 +167,7 @@ const schemas = {
       sections: { type: 'array', items: ref('Section') },
       templateId: { type: 'string', enum: ['minimal', 'bento', 'terminal', 'aurora'] },
       theme: ref('Theme'),
+      resumeLayout: { type: 'string', enum: ['classic', 'modern'] },
     },
   },
   GenerationStep: {
@@ -399,6 +400,7 @@ const paths = {
   '/portfolios/me/resume.pdf': {
     get: op('Portfolio', 'Private draft resume PDF (no analytics recorded)', {
       ...secured,
+      parameters: [queryParam('layout', 'Override the saved layout', { type: 'string', enum: ['classic', 'modern'] })],
       responses: { 200: { description: 'application/pdf', content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } } }, ...authErrors },
     }),
   },
@@ -476,8 +478,8 @@ const paths = {
     }),
   },
   '/public/portfolios/{slug}/resume.pdf': {
-    get: op('Public', 'One-page ATS resume PDF', {
-      parameters: [pathParam('slug', 'Portfolio slug', 'kkpro2007')],
+    get: op('Public', 'One-page ATS resume PDF in the creator''s chosen layout', {
+      parameters: [pathParam('slug', 'Portfolio slug', 'kkpro2007'), queryParam('layout', 'Override the layout', { type: 'string', enum: ['classic', 'modern'] })],
       responses: { 200: { description: 'application/pdf' }, 404: errorResponse('Not published') },
     }),
   },

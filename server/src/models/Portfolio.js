@@ -82,6 +82,8 @@ const portfolioSchema = new mongoose.Schema(
     projects: { type: [projectSchema], default: [] },
     sections: { type: [sectionSchema], default: [] },
     templateId: { type: String, default: 'minimal' },
+    // which resume PDF style visitors download (pdf.service RESUME_LAYOUTS)
+    resumeLayout: { type: String, enum: ['classic', 'modern'], default: 'classic' },
     theme: {
       accent: { type: String, default: '#4F46E5' },
       mode: { type: String, enum: ['light', 'dark'], default: 'dark' },

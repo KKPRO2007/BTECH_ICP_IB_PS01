@@ -91,6 +91,7 @@ export const updatePortfolioSchema = z.object({
   projects: z.array(projectItemSchema).max(300).optional(),
   sections: z.array(sectionSchema).max(10).optional(),
   templateId: z.enum(['minimal', 'bento', 'terminal', 'aurora']).optional(),
+  resumeLayout: z.enum(['classic', 'modern']).optional(),
   theme: z
     .object({
       accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Invalid hex color'),

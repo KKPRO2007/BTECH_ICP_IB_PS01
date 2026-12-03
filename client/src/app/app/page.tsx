@@ -118,7 +118,7 @@ export default function CreatorDashboardPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-white">Creator Dashboard</h1>
+            <h1 className="headline-display text-4xl text-white sm:text-5xl">Creator Dashboard</h1>
             <p className="mt-1 text-sm text-ink/65">
               Manage your live portfolio, sync GitHub updates, and track engagement.
             </p>
@@ -148,7 +148,7 @@ export default function CreatorDashboardPage() {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="h-32 animate-pulse rounded-2xl border border-white/10 bg-surface"
+                className="h-32 animate-pulse glow-card"
               />
             ))}
           </div>
@@ -192,7 +192,7 @@ export default function CreatorDashboardPage() {
 
             {/* Status & Quick Actions */}
             <div className="grid gap-4 md:grid-cols-3">
-              <div className="rounded-2xl border border-white/10 bg-surface p-6 md:col-span-2">
+              <div className="glow-card p-6 md:col-span-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <span className="text-xs uppercase tracking-wider text-ink/50">
@@ -250,7 +250,7 @@ export default function CreatorDashboardPage() {
                     type="button"
                     onClick={handleSync}
                     disabled={syncing}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-shell px-4 py-2 text-sm font-medium text-white hover:border-primary disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-shell px-4 py-2 text-sm font-medium text-white hover:border-primary disabled:opacity-50"
                   >
                     {syncing ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -265,7 +265,7 @@ export default function CreatorDashboardPage() {
                         href={`/u/${portfolio.slug}/resume.pdf`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-shell px-4 py-2 text-sm font-medium text-white hover:border-accent"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-shell px-4 py-2 text-sm font-medium text-white hover:border-accent"
                       >
                         <Download className="h-4 w-4" />
                         Download PDF
@@ -273,7 +273,7 @@ export default function CreatorDashboardPage() {
                       <button
                         type="button"
                         onClick={handleCopyLink}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-shell px-4 py-2 text-sm font-medium text-white hover:border-white/30"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-shell px-4 py-2 text-sm font-medium text-white hover:border-white/30"
                       >
                         {copied ? (
                           <Check className="h-4 w-4 text-accent" />
@@ -288,7 +288,7 @@ export default function CreatorDashboardPage() {
               </div>
 
               {/* System Quota / Cache Card */}
-              <div className="rounded-2xl border border-white/10 bg-surface p-6">
+              <div className="glow-card p-6">
                 <h3 className="text-sm font-semibold text-white">
                   Last Generation Telemetry
                 </h3>
@@ -322,7 +322,7 @@ export default function CreatorDashboardPage() {
             </div>
 
             {/* Views Chart */}
-            <div className="rounded-2xl border border-white/10 bg-surface p-6">
+            <div className="glow-card p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-base font-semibold text-white">
                   Portfolio Views (Last 30 Days)
@@ -344,8 +344,8 @@ export default function CreatorDashboardPage() {
                       <Area
                         type="monotone"
                         dataKey="views"
-                        stroke="#4F46E5"
-                        fill="#4F46E5"
+                        stroke="#C6FF3D"
+                        fill="#C6FF3D"
                         fillOpacity={0.25}
                       />
                     </AreaChart>

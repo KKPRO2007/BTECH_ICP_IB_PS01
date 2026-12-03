@@ -62,7 +62,7 @@ export default function PreviewPage() {
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/"
-              className="rounded-lg border border-white/15 px-4 py-2 text-sm text-white hover:bg-white/5"
+              className="rounded-lg border border-line px-4 py-2 text-sm text-white hover:bg-white/5"
             >
               Try Another Username
             </Link>
@@ -92,7 +92,7 @@ export default function PreviewPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-ink hover:bg-white/5"
+              className="rounded-lg border border-line px-3 py-1.5 text-xs text-ink hover:bg-white/5"
             >
               Back
             </Link>

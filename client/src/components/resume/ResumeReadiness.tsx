@@ -11,7 +11,7 @@ export function ResumeReadiness({ portfolio, onImprove }: ResumeReadinessProps) 
   const readiness = getResumeReadiness(portfolio);
   const tone = readiness.score >= 80 ? 'text-accent' : readiness.score >= 50 ? 'text-amber-400' : 'text-ink';
   return (
-    <aside className="rounded-xl border border-white/10 bg-surface p-4 shadow-lg">
+    <aside className="rounded-xl border border-line bg-surface p-4 shadow-lg">
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-ink/70"><Sparkles className="h-3.5 w-3.5 text-primary" /> Resume readiness</p>

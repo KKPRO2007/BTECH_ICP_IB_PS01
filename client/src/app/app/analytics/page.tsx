@@ -53,7 +53,7 @@ export default function AnalyticsPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="flex items-center gap-2">
           <BarChart3 className="h-6 w-6 text-primary" />
-          <h1 className="text-2xl font-bold text-white">Portfolio Analytics</h1>
+          <h1 className="headline-display text-4xl text-white sm:text-5xl">Portfolio Analytics</h1>
         </div>
         <p className="mt-1 text-sm text-ink/65">
           Views are deduplicated daily using a privacy-safe SHA-256 visitor hash
@@ -61,7 +61,7 @@ export default function AnalyticsPage() {
         </p>
 
         {loading ? (
-          <div className="mt-8 h-64 animate-pulse rounded-2xl border border-white/10 bg-surface" />
+          <div className="mt-8 h-64 animate-pulse glow-card" />
         ) : !data ? (
           <p className="mt-8 text-sm text-ink/60">No analytics data yet.</p>
         ) : (
@@ -84,11 +84,11 @@ export default function AnalyticsPage() {
                 return (
                   <div
                     key={kpi.label}
-                    className="flex items-center justify-between rounded-2xl border border-white/10 bg-surface p-5"
+                    className="flex items-center justify-between glow-card p-5"
                   >
                     <div>
                       <p className="text-xs text-ink/60">{kpi.label}</p>
-                      <p className="mt-1 text-3xl font-bold text-white">
+                      <p className="mt-1 headline-display text-4xl text-white sm:text-5xl">
                         {kpi.value}
                       </p>
                     </div>
@@ -100,7 +100,7 @@ export default function AnalyticsPage() {
               })}
             </div>
 
-            <div className="rounded-2xl border border-white/10 bg-surface p-6">
+            <div className="glow-card p-6">
               <h2 className="mb-4 text-base font-semibold text-white">
                 Views &amp; Downloads Over Time
               </h2>
@@ -117,7 +117,7 @@ export default function AnalyticsPage() {
                       <Line
                         type="monotone"
                         dataKey="views"
-                        stroke="#4F46E5"
+                        stroke="#C6FF3D"
                         strokeWidth={2}
                       />
                       <Line
@@ -133,7 +133,7 @@ export default function AnalyticsPage() {
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-2xl border border-white/10 bg-surface p-6">
+              <div className="glow-card p-6">
                 <h2 className="mb-4 text-base font-semibold text-white">
                   Top Clicked Projects
                 </h2>
@@ -156,7 +156,7 @@ export default function AnalyticsPage() {
                 )}
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-surface p-6">
+              <div className="glow-card p-6">
                 <h2 className="mb-4 text-base font-semibold text-white">
                   Referrers
                 </h2>

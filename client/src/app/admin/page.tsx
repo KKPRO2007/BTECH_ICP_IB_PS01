@@ -126,7 +126,7 @@ export default function AdminPage() {
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="flex items-center gap-2">
           <Shield className="h-6 w-6 text-accent" />
-          <h1 className="text-2xl font-bold text-white">Admin Console</h1>
+          <h1 className="headline-display text-4xl text-white sm:text-5xl">Admin Console</h1>
         </div>
 
         {error && (
@@ -160,7 +160,7 @@ export default function AdminPage() {
               ].map((kpi) => (
                 <div
                   key={kpi.label}
-                  className="rounded-2xl border border-white/10 bg-surface p-5"
+                  className="glow-card p-5"
                 >
                   <p className="text-xs text-ink/60">{kpi.label}</p>
                   <p className="mt-1 font-mono text-xl font-bold text-white">
@@ -171,7 +171,7 @@ export default function AdminPage() {
             </div>
 
             {/* Quota Usage Chart */}
-            <div className="rounded-2xl border border-white/10 bg-surface p-6">
+            <div className="glow-card p-6">
               <h2 className="mb-4 text-base font-semibold text-white">
                 GitHub API Remaining Quota History
               </h2>
@@ -199,13 +199,13 @@ export default function AdminPage() {
             </div>
 
             {/* Portfolios Moderation Table */}
-            <div className="rounded-2xl border border-white/10 bg-surface p-6">
+            <div className="glow-card p-6">
               <h2 className="mb-4 text-base font-semibold text-white">
                 Portfolios &amp; Takedown Control
               </h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/10 text-ink/55">
+                  <thead className="border-b border-line text-ink/55">
                     <tr>
                       <th className="py-2 pr-4">Slug</th>
                       <th className="py-2 pr-4">Owner</th>
@@ -229,7 +229,7 @@ export default function AdminPage() {
                                 ? 'bg-accent/15 text-accent'
                                 : p.status === 'TAKEN_DOWN'
                                   ? 'bg-danger/15 text-danger'
-                                  : 'bg-white/10 text-white'
+                                  : 'bg-line text-white'
                             }`}
                           >
                             {p.status}
@@ -262,13 +262,13 @@ export default function AdminPage() {
             </div>
 
             {/* Generation Logs Table */}
-            <div className="rounded-2xl border border-white/10 bg-surface p-6">
+            <div className="glow-card p-6">
               <h2 className="mb-4 text-base font-semibold text-white">
                 Recent Generation Logs
               </h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/10 text-ink/55">
+                  <thead className="border-b border-line text-ink/55">
                     <tr>
                       <th className="py-2 pr-4">Username</th>
                       <th className="py-2 pr-4">Status</th>
@@ -306,7 +306,7 @@ export default function AdminPage() {
 
         {takedownTarget && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-            <div className="w-full max-w-md rounded-2xl border border-white/15 bg-surface p-6">
+            <div className="w-full max-w-md glow-card p-6">
               <h3 className="text-lg font-bold text-white">
                 Take down /u/{takedownTarget.slug}
               </h3>
@@ -319,13 +319,13 @@ export default function AdminPage() {
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Reason for takedown..."
-                className="mt-4 w-full rounded-xl border border-white/15 bg-shell p-3 text-sm text-white"
+                className="mt-4 w-full rounded-xl border border-line bg-shell p-3 text-sm text-white"
               />
               <div className="mt-4 flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setTakedownTarget(null)}
-                  className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white"
+                  className="rounded-lg border border-line px-3 py-1.5 text-xs text-white"
                 >
                   Cancel
                 </button>

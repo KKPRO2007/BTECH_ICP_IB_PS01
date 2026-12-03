@@ -1,12 +1,12 @@
 import { Octokit } from '@octokit/rest';
 import { graphql } from '@octokit/graphql';
 import { env } from '../config/env.js';
-import { prisma } from '../config/db.js';
+import { ApiQuota } from '../models/index.js';
 import { ApiError } from '../utils/errors.js';
 
 /**
  * Single gatekeeper for ALL GitHub REST & GraphQL API calls.
- * Tracks rate limits in ApiQuota (PostgreSQL), supports conditional ETag requests (If-None-Match),
+ * Tracks rate limits in ApiQuota (MongoDB), supports conditional ETag requests (If-None-Match),
  * and standardizes 404 / 403 error handling.
  */
 class GitHubService {
@@ -30,15 +30,13 @@ class GitHubService {
     const resetAt = new Date(Number(resetRaw) * 1000);
 
     try {
-      await prisma.apiQuota.create({
-        data: {
-          tokenType,
-          remaining,
-          limit,
-          resetAt,
-          endpoint,
-          sampledAt: new Date(),
-        },
+      await ApiQuota.create({
+        tokenType,
+        remaining,
+        limit,
+        resetAt,
+        endpoint,
+        sampledAt: new Date(),
       });
     } catch {
       // Non-fatal in unit tests or offline scenarios

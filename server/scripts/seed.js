@@ -1,6 +1,17 @@
 import crypto from 'crypto';
 import bcrypt from 'bcryptjs';
-import { prisma, connectDB, disconnectDB } from '../src/config/db.js';
+import { connectDB, disconnectDB } from '../src/config/db.js';
+import {
+  ApiQuota,
+  Event,
+  Generation,
+  Portfolio,
+  Snapshot,
+  Template,
+  User,
+} from '../src/models/index.js';
+
+const ALL_MODELS = [User, Snapshot, Portfolio, Generation, Event, ApiQuota, Template];
 import { env } from '../src/config/env.js';
 
 function buildSampleWeeks() {
@@ -64,31 +75,24 @@ const TEMPLATES = [
 
 async function seed() {
   await connectDB();
-  console.log('Connected to Neon PostgreSQL via Prisma');
+  console.log('Connected to MongoDB Atlas');
 
-  await prisma.$transaction([
-    prisma.event.deleteMany(),
-    prisma.generation.deleteMany(),
-    prisma.portfolio.deleteMany(),
-    prisma.snapshot.deleteMany(),
-    prisma.user.deleteMany(),
-    prisma.apiQuota.deleteMany(),
-    prisma.template.deleteMany(),
-  ]);
+  // Wipe demo data, then (re)build every index declared in the schemas -
+  // including the TTL indexes on snapshots, events and apiquota.
+  await Promise.all(ALL_MODELS.map((Model) => Model.deleteMany({})));
+  await Promise.all(ALL_MODELS.map((Model) => Model.syncIndexes()));
 
-  await prisma.template.createMany({ data: TEMPLATES });
+  await Template.insertMany(TEMPLATES);
 
   const adminHash = await bcrypt.hash('Admin@123', 10);
   const creatorHash = await bcrypt.hash('Creator@123', 10);
 
-  const admin = await prisma.user.create({
-    data: {
-      name: 'Platform Admin',
-      email: 'admin@demo.com',
-      passwordHash: adminHash,
-      role: 'ADMIN',
-      isActive: true,
-    },
+  const admin = await User.create({
+    name: 'Platform Admin',
+    email: 'admin@demo.com',
+    passwordHash: adminHash,
+    role: 'ADMIN',
+    isActive: true,
   });
 
   const creatorsSeed = [
@@ -113,7 +117,7 @@ async function seed() {
               'Automated GitHub-to-portfolio generator with Next.js SSR, Groq AI copywriting, and single-page ATS PDF export.',
             isEdited: true,
           },
-          tags: ['Next.js', 'TypeScript', 'PostgreSQL'],
+          tags: ['Next.js', 'TypeScript', 'MongoDB'],
           liveUrl: 'https://gitfolio.demo.dev',
           repoUrl: 'https://github.com/KKPRO2007/gitfolio-studio',
           language: 'TypeScript',
@@ -151,7 +155,7 @@ async function seed() {
               'Lightweight ETag-aware HTTP caching middleware reducing upstream REST API quota burn by 80% under burst traffic.',
             isEdited: false,
           },
-          tags: ['Node.js', 'Neon', 'Express'],
+          tags: ['Node.js', 'MongoDB', 'Express'],
           liveUrl: '',
           repoUrl: 'https://github.com/KKPRO2007/edge-cache-proxy',
           language: 'JavaScript',
@@ -184,7 +188,7 @@ async function seed() {
               'Conditional ETag + GraphQL wrapper for GitHub APIs with real-time quota telemetry and automatic backoff.',
             isEdited: false,
           },
-          tags: ['Octokit', 'GraphQL', 'Prisma'],
+          tags: ['Octokit', 'GraphQL', 'Mongoose'],
           liveUrl: 'https://rateshield.demo.dev',
           repoUrl: 'https://github.com/adigogetit/octo-rate-shield',
           language: 'JavaScript',
@@ -267,6 +271,58 @@ async function seed() {
         },
       ],
     },
+    {
+      name: 'Yashi Upadhyay',
+      email: 'yashi@demo.com',
+      githubUsername: 'yashi022006',
+      slug: 'yashi022006',
+      templateId: 'minimal',
+      theme: { accent: '#0EA5E9', mode: 'light', fontPair: 'editorial' },
+      headline: 'Database & Backend Data Engineer',
+      bio: 'Designing MongoDB schemas, TTL-based caching and index strategies that keep APIs fast and within GitHub rate limits.',
+      location: 'Mathura, India',
+      languages: { JavaScript: 268000, TypeScript: 121000, Python: 87000, HTML: 23000 },
+      projects: [
+        {
+          id: '4001',
+          repoId: 4001,
+          title: 'mongo-ttl-cache',
+          description: {
+            value:
+              'Snapshot cache for third-party API responses using MongoDB TTL indexes with pinning for documents still in use.',
+            isEdited: false,
+          },
+          tags: ['MongoDB', 'Mongoose', 'Node.js'],
+          liveUrl: '',
+          repoUrl: 'https://github.com/yashi022006/mongo-ttl-cache',
+          language: 'JavaScript',
+          stars: 22,
+          forks: 3,
+          visible: true,
+          order: 0,
+          score: 68,
+        },
+        {
+          id: '4002',
+          repoId: 4002,
+          title: 'event-analytics-pipeline',
+          description: {
+            value:
+              'Privacy-first page-view analytics with hashed visitor IDs, daily de-duplication and aggregation-pipeline reports.',
+            isEdited: false,
+          },
+          tags: ['MongoDB', 'Aggregation', 'Express'],
+          liveUrl: '',
+          repoUrl: 'https://github.com/yashi022006/event-analytics-pipeline',
+          language: 'TypeScript',
+          stars: 17,
+          forks: 2,
+          visible: true,
+          order: 1,
+          score: 59,
+        },
+      ],
+    },
   ];
 
   const expiresAt = new Date(
@@ -275,158 +331,152 @@ async function seed() {
   const sampleWeeks = buildSampleWeeks();
 
   for (const item of creatorsSeed) {
-    const user = await prisma.user.create({
-      data: {
+    const user = await User.create({
+      name: item.name,
+      email: item.email,
+      passwordHash: creatorHash,
+      githubUsername: item.githubUsername,
+      role: 'CREATOR',
+      isActive: true,
+    });
+
+    const snapshot = await Snapshot.create({
+      // pinned: this snapshot backs a published portfolio, so TTL must not delete it
+      isPinned: true,
+      githubUsername: item.githubUsername,
+      profile: {
         name: item.name,
-        email: item.email,
-        passwordHash: creatorHash,
-        githubUsername: item.githubUsername,
-        role: 'CREATOR',
-        isActive: true,
-      },
-    });
-
-    const snapshot = await prisma.snapshot.create({
-      data: {
-        githubUsername: item.githubUsername,
-        profile: {
-          name: item.name,
-          bio: item.bio,
-          avatarUrl: `https://avatars.githubusercontent.com/${item.githubUsername}`,
-          location: item.location,
-          blog: `https://github.com/${item.githubUsername}`,
-          htmlUrl: `https://github.com/${item.githubUsername}`,
-          followers: 120,
-          following: 34,
-          publicRepos: item.projects.length,
-        },
-        repos: item.projects.map((p) => ({
-          id: p.repoId,
-          name: p.title,
-          fullName: `${item.githubUsername}/${p.title}`,
-          description: p.description.value,
-          homepage: p.liveUrl,
-          htmlUrl: p.repoUrl,
-          stars: p.stars,
-          forks: p.forks,
-          size: 1200,
-          language: p.language,
-          topics: p.tags.map((t) => t.toLowerCase()),
-          isFork: false,
-          archived: false,
-          pushedAt: new Date(Date.now() - 5 * 86400000).toISOString(),
-          readmeExcerpt: `# ${p.title}\n\n${p.description.value}`,
-          readmeQuality: 0.85,
-          score: p.score,
-        })),
-        languages: item.languages,
-        contributions: {
-          totalContributions: 642,
-          weeks: sampleWeeks,
-          source: 'seed',
-        },
-        etags: { profile: '', repos: '', readmes: {} },
-        fetchedAt: new Date(),
-        expiresAt,
-      },
-    });
-
-    const portfolio = await prisma.portfolio.create({
-      data: {
-        ownerId: user.id,
-        githubUsername: item.githubUsername,
-        slug: item.slug,
-        status: 'PUBLISHED',
-        headline: { value: item.headline, isEdited: true },
-        bio: { value: item.bio, isEdited: false },
-        contactEmail: item.email,
-        location: item.location,
+        bio: item.bio,
         avatarUrl: `https://avatars.githubusercontent.com/${item.githubUsername}`,
-        displayName: item.name,
-        projects: item.projects,
-        sections: [
-          {
-            type: 'EXPERIENCE',
-            items: [
-              {
-                id: 'exp-1',
-                title: 'Full Stack Developer Intern',
-                subtitle: 'Cloud & AI Systems Lab',
-                period: 'May 2025 – Aug 2025',
-                description:
-                  'Architected REST/SSE services, Neon PostgreSQL caching layers, and Next.js SSR views.',
-                url: '',
-              },
-            ],
-          },
-          {
-            type: 'EDUCATION',
-            items: [
-              {
-                id: 'edu-1',
-                title: 'B.Tech in Computer Science & Engineering',
-                subtitle: 'GLA University',
-                period: '2024 – 2028',
-                description: 'Coursework: Distributed Systems, DBMS, Full-Stack Engineering.',
-                url: '',
-              },
-            ],
-          },
-          {
-            type: 'SKILLS',
-            items: [
-              {
-                id: 'sk-1',
-                title: 'Core Stack',
-                subtitle:
-                  'TypeScript, React, Next.js, Node.js, Express, PostgreSQL, Prisma, Tailwind CSS',
-                period: '',
-                description: '',
-                url: '',
-              },
-            ],
-          },
-          {
-            type: 'LINKS',
-            items: [
-              {
-                id: 'lnk-1',
-                title: 'GitHub',
-                subtitle: `github.com/${item.githubUsername}`,
-                period: '',
-                description: '',
-                url: `https://github.com/${item.githubUsername}`,
-              },
-            ],
-          },
-        ],
-        templateId: item.templateId,
-        theme: item.theme,
-        snapshotId: snapshot.id,
-        lastSyncedAt: new Date(Date.now() - 2 * 3600 * 1000),
+        location: item.location,
+        blog: `https://github.com/${item.githubUsername}`,
+        htmlUrl: `https://github.com/${item.githubUsername}`,
+        followers: 120,
+        following: 34,
+        publicRepos: item.projects.length,
       },
+      repos: item.projects.map((p) => ({
+        id: p.repoId,
+        name: p.title,
+        fullName: `${item.githubUsername}/${p.title}`,
+        description: p.description.value,
+        homepage: p.liveUrl,
+        htmlUrl: p.repoUrl,
+        stars: p.stars,
+        forks: p.forks,
+        size: 1200,
+        language: p.language,
+        topics: p.tags.map((t) => t.toLowerCase()),
+        isFork: false,
+        archived: false,
+        pushedAt: new Date(Date.now() - 5 * 86400000).toISOString(),
+        readmeExcerpt: `# ${p.title}\n\n${p.description.value}`,
+        readmeQuality: 0.85,
+        score: p.score,
+      })),
+      languages: item.languages,
+      contributions: {
+        totalContributions: 642,
+        weeks: sampleWeeks,
+        source: 'seed',
+      },
+      etags: { profile: '', repos: '', readmes: {} },
+      fetchedAt: new Date(),
+      expiresAt,
     });
 
-    await prisma.generation.create({
-      data: {
-        userId: user.id,
-        username: item.githubUsername,
-        status: 'COMPLETED',
-        steps: [
-          { step: 'FETCH_PROFILE', status: 'done', ms: 310 },
-          { step: 'FETCH_REPOS', status: 'done', ms: 420 },
-          { step: 'SCORE_REPOS', status: 'done', ms: 15 },
-          { step: 'FETCH_READMES', status: 'done', ms: 610 },
-          { step: 'AI_DESCRIBE', status: 'done', ms: 840 },
-          { step: 'BUILD_PORTFOLIO', status: 'done', ms: 45 },
-        ],
-        githubCalls: 6,
-        cacheHits: 0,
-        aiTokens: 780,
-        portfolioId: portfolio.id,
-        startedAt: new Date(Date.now() - 3600 * 1000),
-        finishedAt: new Date(Date.now() - 3597 * 1000),
-      },
+    const portfolio = await Portfolio.create({
+      ownerId: user._id,
+      githubUsername: item.githubUsername,
+      slug: item.slug,
+      status: 'PUBLISHED',
+      headline: { value: item.headline, isEdited: true },
+      bio: { value: item.bio, isEdited: false },
+      contactEmail: item.email,
+      location: item.location,
+      avatarUrl: `https://avatars.githubusercontent.com/${item.githubUsername}`,
+      displayName: item.name,
+      projects: item.projects,
+      sections: [
+        {
+          type: 'EXPERIENCE',
+          items: [
+            {
+              id: 'exp-1',
+              title: 'Full Stack Developer Intern',
+              subtitle: 'Cloud & AI Systems Lab',
+              period: 'May 2025 – Aug 2025',
+              description:
+                'Architected REST/SSE services, MongoDB caching layers, and Next.js SSR views.',
+              url: '',
+            },
+          ],
+        },
+        {
+          type: 'EDUCATION',
+          items: [
+            {
+              id: 'edu-1',
+              title: 'B.Tech in Computer Science & Engineering',
+              subtitle: 'GLA University',
+              period: '2024 – 2028',
+              description: 'Coursework: Distributed Systems, DBMS, Full-Stack Engineering.',
+              url: '',
+            },
+          ],
+        },
+        {
+          type: 'SKILLS',
+          items: [
+            {
+              id: 'sk-1',
+              title: 'Core Stack',
+              subtitle:
+                'TypeScript, React, Next.js, Node.js, Express, MongoDB, Mongoose, Tailwind CSS',
+              period: '',
+              description: '',
+              url: '',
+            },
+          ],
+        },
+        {
+          type: 'LINKS',
+          items: [
+            {
+              id: 'lnk-1',
+              title: 'GitHub',
+              subtitle: `github.com/${item.githubUsername}`,
+              period: '',
+              description: '',
+              url: `https://github.com/${item.githubUsername}`,
+            },
+          ],
+        },
+      ],
+      templateId: item.templateId,
+      theme: item.theme,
+      snapshotId: snapshot._id,
+      lastSyncedAt: new Date(Date.now() - 2 * 3600 * 1000),
+    });
+
+    await Generation.create({
+      userId: user._id,
+      username: item.githubUsername,
+      status: 'COMPLETED',
+      steps: [
+        { step: 'FETCH_PROFILE', status: 'done', ms: 310 },
+        { step: 'FETCH_REPOS', status: 'done', ms: 420 },
+        { step: 'SCORE_REPOS', status: 'done', ms: 15 },
+        { step: 'FETCH_READMES', status: 'done', ms: 610 },
+        { step: 'AI_DESCRIBE', status: 'done', ms: 840 },
+        { step: 'BUILD_PORTFOLIO', status: 'done', ms: 45 },
+      ],
+      githubCalls: 6,
+      cacheHits: 0,
+      aiTokens: 780,
+      portfolioId: portfolio._id,
+      startedAt: new Date(Date.now() - 3600 * 1000),
+      finishedAt: new Date(Date.now() - 3597 * 1000),
     });
 
     const eventsToInsert = [];
@@ -435,7 +485,7 @@ async function seed() {
       const viewsCount = 4 + ((7 - dayOffset) % 5);
       for (let v = 0; v < viewsCount; v++) {
         eventsToInsert.push({
-          portfolioId: portfolio.id,
+          portfolioId: portfolio._id,
           type: 'VIEW',
           referrer: v % 2 === 0 ? 'github.com' : 'linkedin.com',
           visitorHash: crypto
@@ -446,7 +496,7 @@ async function seed() {
         });
       }
       eventsToInsert.push({
-        portfolioId: portfolio.id,
+        portfolioId: portfolio._id,
         type: 'RESUME_DOWNLOAD',
         referrer: 'portfolio',
         visitorHash: crypto
@@ -456,7 +506,7 @@ async function seed() {
         at: eventDate,
       });
       eventsToInsert.push({
-        portfolioId: portfolio.id,
+        portfolioId: portfolio._id,
         type: 'PROJECT_CLICK',
         projectId: item.projects[0].id,
         referrer: 'portfolio',
@@ -467,7 +517,7 @@ async function seed() {
         at: eventDate,
       });
     }
-    await prisma.event.createMany({ data: eventsToInsert });
+    await Event.insertMany(eventsToInsert);
   }
 
   const quotaEntries = [];
@@ -481,10 +531,13 @@ async function seed() {
       sampledAt: new Date(Date.now() - i * 15 * 60 * 1000),
     });
   }
-  await prisma.apiQuota.createMany({ data: quotaEntries });
+  await ApiQuota.insertMany(quotaEntries);
 
-  console.log('Seeded Admin:', admin.email);
-  console.log('Seeded 3 Creators: kkpro@demo.com, aditya@demo.com, agrim@demo.com');
+  console.log('Seeded Admin:', admin.email, '/ Admin@123');
+  console.log(
+    'Seeded Creators (password Creator@123):',
+    creatorsSeed.map((c) => c.email).join(', ')
+  );
   await disconnectDB();
 }
 

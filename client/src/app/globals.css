@@ -27,3 +27,51 @@ body {
 .font-pair-mono * {
   font-family: var(--font-jetbrains), monospace;
 }
+
+.portfolio-ambient-bg {
+  position: relative;
+  isolation: isolate;
+}
+
+.portfolio-ambient-bg::before {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse at 12% 12%,
+      color-mix(in srgb, var(--portfolio-ambient-accent, #4f46e5) 18%, transparent),
+      transparent 58%
+    ),
+    radial-gradient(ellipse at 88% 75%, rgb(14 165 233 / 9%), transparent 52%);
+  background-size: 150% 150%;
+  animation: portfolio-ambient-drift 24s ease-in-out infinite alternate;
+  content: '';
+  pointer-events: none;
+}
+
+.portfolio-ambient-bg > * {
+  position: relative;
+  z-index: 1;
+}
+
+.portfolio-ambient-light::before {
+  opacity: 0.55;
+}
+
+@keyframes portfolio-ambient-drift {
+  from {
+    background-position: 0% 0%;
+  }
+
+  to {
+    background-position: 100% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-ambient-bg::before {
+    animation: none;
+    background-position: 50% 50%;
+  }
+}

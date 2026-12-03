@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import mongoSanitize from 'express-mongo-sanitize';
 import { env } from './config/env.js';
 import apiRouter from './routes/index.js';
 import {
@@ -40,6 +41,10 @@ export function createApp() {
   );
 
   app.use(express.json({ limit: '1mb' }));
+
+  // Strip keys starting with '$' or containing '.' from body/query/params so a
+  // request like { "email": { "$ne": null } } cannot become a Mongo operator.
+  app.use(mongoSanitize({ replaceWith: '_' }));
 
   app.get('/health', (_req, res) => {
     res.json({

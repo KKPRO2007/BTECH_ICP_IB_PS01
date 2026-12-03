@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import {
   Download,
   ExternalLink,
@@ -26,9 +27,12 @@ export function TerminalTemplate({ portfolio, onProjectClick }: TemplateProps) {
 
   return (
     <div
-      className={`min-h-screen font-mono ${
+      className={`portfolio-ambient-bg ${
+        isLight ? 'portfolio-ambient-light' : ''
+      } min-h-screen font-mono ${
         isLight ? 'bg-zinc-100 text-zinc-900' : 'bg-[#07090D] text-[#D8DEE9]'
       }`}
+      style={{ '--portfolio-ambient-accent': accent } as CSSProperties}
     >
       <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         {/* Terminal Window Frame */}

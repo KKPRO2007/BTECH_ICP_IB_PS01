@@ -10,7 +10,7 @@ Type a GitHub username. Get a live, customizable developer portfolio website and
 
 | Name | Roll No. | GitHub | Primary Responsibility | Branch |
 | :--- | :--- | :--- | :--- | :--- |
-| Krishna Koushik | `[Update Roll No.]` | `@KKPRO2007` | Full Frontend UI, Templates, Editor, SEO/OG, Charts | `feature/frontend-ui` |
+| Mallavarapu Krishna Koushik Reddy | `[12515990021]` | `@KKPRO2007` | Full Frontend UI, Templates, Editor, SEO/OG, Charts | `feature/frontend-ui` |
 | Aditya Singh | `[Update Roll No.]` | `@adigogetit` | Backend 50%: GitHub Service (ETag/GraphQL/Quota), Scoring, Groq AI, SSE Generation | `feature/backend-github-ai` |
 | Agrim Gupta | `[Update Roll No.]` | `@agrimguptaa` | Backend 50%: Auth/JWT/OAuth, Sync Merge, ATS Resume PDF, Analytics, Admin, Security | `feature/backend-auth-sync-pdf` |
 | Yashi Upadhyay | `[Update Roll No.]` | `@yashi022006` | Database Design (MongoDB Schemas, TTL Indexes), Seed Script, Data Validation | `feature/database-models` |
@@ -18,8 +18,8 @@ Type a GitHub username. Get a live, customizable developer portfolio website and
 ---
 
 ## Live Links
-- **Frontend**: `http://localhost:3000` *(update with Vercel URL after deployment)*
-- **Backend API**: `http://localhost:5000/api/v1` *(update with Render/Railway URL after deployment)*
+- **Frontend**: `https://gitfolio-web.vercel.app`
+- **Backend API**: `https://gitfolio-api.vercel.app/api/v1`
 - **Demo Video**: `https://...` *(3–5 min end-to-end walkthrough + cache proof)*
 
 ---
@@ -39,7 +39,8 @@ Type a GitHub username. Get a live, customizable developer portfolio website and
 - [x] **ED-1 / ED-2**: Split-screen editor with live mobile/desktop preview, drag-reorder (`dnd-kit`), custom projects, extra sections, autosave & undo
 - [x] **TPL-1 / TPL-2**: 3 visually distinct responsive templates (**Minimal**, **Bento**, **Terminal**) + accent color, light/dark mode, and font-pair controls
 - [x] **PUB-1 / PUB-2**: Publish/unpublish to `/u/:slug` (`404` when unpublished), unique slug validation with 3 suggestions, SEO meta, OG card image, `sitemap.xml`
-- [x] **PDF-1**: One-page, single-column, ATS-friendly resume PDF with clickable links via `@react-pdf/renderer`
+- [x] **PDF-1**: One-page, single-column, ATS-friendly resume PDF with clickable links via `@react-pdf/renderer`; creators can download their private draft directly from the editor before publishing
+- [x] **EXP-1**: Export the editable portfolio as a standalone HTML page and hosting README in a downloadable ZIP
 - [x] **SYNC-1**: `isEdited`-preserving merge, 10-min cooldown (`429`), single-job lock (`409 SYNC_IN_PROGRESS`), deleted repo `isMissing` marking
 - [x] **AN-1 / ADM-1 / PRE-1**: Deduped daily view analytics, Admin KPIs + quota chart + takedown/restore, IP rate-limited visitor `/preview/:username`
 
@@ -124,4 +125,6 @@ Import `docs/postman_collection.json` into Postman, or see `SPEC.md` for all `/a
 
 ## Known Limitations
 - **GitHub Contribution Heatmap**: Requires a GitHub token (`GITHUB_APP_TOKEN` or user OAuth token) for GraphQL `contributionsCollection`; when no token is configured, the heatmap gracefully shows a placeholder/zero-token fallback notice.
-- **P2 Bonus Features**: Static HTML zip export (`EXP-1`) and AI "Improve my README" diff (`AI-2`) are not included in this P0+P1 release.
+- **P2 Bonus Features**: AI "Improve my README" diff (`AI-2`) is not included in this release.
+
+The editor's **Export ZIP** action downloads `index.html` plus a short hosting guide. The exported page has no application runtime dependency; remote avatar images and portfolio links still require internet access.

@@ -13,6 +13,7 @@ import {
 } from '../controllers/generation.controller.js';
 import {
   getMyPortfolio,
+  downloadMyResumePdf,
   updateMyPortfolio,
   updatePortfolioById,
   syncMyPortfolio,
@@ -75,6 +76,7 @@ router.post('/preview', previewLimiter, validateBody(usernameSchema), previewGen
 
 // Creator Portfolio
 router.get('/portfolios/me', requireAuth, requireRole('CREATOR', 'ADMIN'), getMyPortfolio);
+router.get('/portfolios/me/resume.pdf', requireAuth, requireRole('CREATOR', 'ADMIN'), downloadMyResumePdf);
 router.patch(
   '/portfolios/me',
   requireAuth,

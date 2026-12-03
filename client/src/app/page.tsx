@@ -38,7 +38,7 @@ const SAMPLES = [
 const FAQS = [
   {
     q: 'How do you avoid burning GitHub API rate limits?',
-    a: 'Every snapshot is cached in Neon PostgreSQL with a 24-hour TTL, READMEs are fetched only for the top 12 pre-scored repositories, and Sync uses conditional If-None-Match ETag requests.',
+    a: 'Every snapshot is cached in MongoDB with a 24-hour TTL index, READMEs are fetched only for the top 12 pre-scored repositories, and Sync uses conditional If-None-Match ETag requests.',
   },
   {
     q: 'Will clicking Sync overwrite my manual edits?',

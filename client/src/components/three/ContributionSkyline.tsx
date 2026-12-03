@@ -61,7 +61,7 @@ function Bars({ counts, animate }: BarsProps) {
       const rise = animate ? Math.min(1, Math.max(0, (since - w * 0.035) / 0.9)) : 1;
       const eased = 1 - Math.pow(1 - rise, 3);
       const wave = animate ? Math.sin(t * 1.4 + w * 0.35 + d * 0.5) * 0.12 : 0;
-      const height = Math.max(0.08, (0.15 + count * 0.42 + wave) * eased);
+      const height = Math.max(0.08, (0.15 + count * 0.34 + wave) * eased);
 
       dummy.position.set((w - WEEKS / 2) * GAP, height / 2, (d - DAYS / 2) * GAP);
       dummy.scale.set(1, height, 1);
@@ -80,13 +80,13 @@ function Bars({ counts, animate }: BarsProps) {
   return (
     <group ref={group} rotation={[0.18, -0.55, 0]} position={[0, -1.6, 0]}>
       <instancedMesh ref={mesh} args={[undefined, undefined, counts.length]}>
-        <boxGeometry args={[1, 1, 1]} />
+        <boxGeometry args={[0.84, 1, 0.84]} />
         <meshStandardMaterial
           vertexColors
           roughness={0.35}
           metalness={0.15}
           emissive={LIME}
-          emissiveIntensity={0.16}
+          emissiveIntensity={0.1}
         />
       </instancedMesh>
       {/* faint floor so bars read as standing on a surface */}
@@ -120,7 +120,7 @@ export default function ContributionSkyline({ counts, className }: ContributionS
         // 'demand' renders a single still frame when the user prefers reduced motion
         frameloop={reduceMotion ? 'demand' : 'always'}
         dpr={[1, 1.5]}
-        camera={{ position: [0, 9, 22], fov: 38 }}
+        camera={{ position: [0, 12, 30], fov: 34 }}
         gl={{ antialias: true, powerPreference: 'high-performance' }}
       >
         <color attach="background" args={['#050605']} />

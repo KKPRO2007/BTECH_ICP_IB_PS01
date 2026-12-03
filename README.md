@@ -1,130 +1,122 @@
-# GitFolio — PS 01 | Team BTECH_ICP_IB_PS01
+# GitFolio — GitHub → Portfolio Generator · PS 01
 
-Type a GitHub username. Get a live, customizable developer portfolio website and a one-page ATS-friendly resume PDF in under a minute — cached, ranked, AI-enhanced, and kept up to date via smart Sync.
+**Type a GitHub username. Get a live portfolio site and a one-page ATS resume PDF in seconds** — ranked, AI-written, cached and kept in sync.
 
-> Disclaimer: Generated portfolios include the footer note *"Generated from public GitHub data."*
+[![Live App](https://img.shields.io/badge/Live_App-gitfolio--web.vercel.app-C6FF3D?style=for-the-badge&labelColor=050605)](https://gitfolio-web.vercel.app)
+[![API](https://img.shields.io/badge/API-gitfolio--api.vercel.app-C6FF3D?style=for-the-badge&labelColor=050605)](https://gitfolio-api.vercel.app/health)
 
----
+![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![Express](https://img.shields.io/badge/Express-4-000?logo=express) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-r3f-000?logo=threedotjs) ![Tests](https://img.shields.io/badge/tests-28%20passing-C6FF3D)
 
-## Team
-
-| Name | Roll No. | GitHub | Primary Responsibility | Branch |
-| :--- | :--- | :--- | :--- | :--- |
-| Mallavarapu Krishna Koushik Reddy | `[12515990021]` | `@KKPRO2007` | Full Frontend UI, Templates, Editor, SEO/OG, Charts | `feature/frontend-ui` |
-| Aditya Singh | `[Update Roll No.]` | `@adigogetit` | Backend 50%: GitHub Service (ETag/GraphQL/Quota), Scoring, Groq AI, SSE Generation | `feature/backend-github-ai` |
-| Agrim Gupta | `[Update Roll No.]` | `@agrimguptaa` | Backend 50%: Auth/JWT/OAuth, Sync Merge, ATS Resume PDF, Analytics, Admin, Security | `feature/backend-auth-sync-pdf` |
-| Yashi Upadhyay | `[Update Roll No.]` | `@yashi022006` | Database Design (MongoDB Schemas, TTL Indexes), Seed Script, Data Validation | `feature/database-models` |
+> Generated portfolios carry the footer note *"Generated from public GitHub data."*
 
 ---
+
+## Team — B.Tech ICP · Section IB · 3rd Year
+
+| Name | Roll No. | GitHub | Owns |
+| :--- | :--- | :--- | :--- |
+| Mallavarapu Krishna Koushik Reddy *(Lead)* | 12515990021 | [@KKPRO2007](https://github.com/KKPRO2007) | Frontend, 3D UI & design system, templates, editor, SEO/OG, deployment |
+| Yashi Upadhyay | _TBD_ | [@yashi022006](https://github.com/yashi022006) | MongoDB schemas & TTL indexes, data layer, sync lock, seed, DB tests |
+| Aditya Kumar Singh | _TBD_ | [@adigogetit](https://github.com/adigogetit) | Scoring, README cleaning, AI prompts + Zod fallbacks, resume PDF |
+| Agrim Gupta | _TBD_ | [@agrimguptaa](https://github.com/agrimguptaa) | Admin console, analytics, rate limits, API docs & tests |
 
 ## Live Links
-- **Frontend**: `https://gitfolio-web.vercel.app`
-- **Backend API**: `https://gitfolio-api.vercel.app/api/v1`
-- **Demo Video**: `https://...` *(3–5 min end-to-end walkthrough + cache proof)*
 
----
+| | |
+| :--- | :--- |
+| 🌐 **App** | https://gitfolio-web.vercel.app |
+| ⚙️ **API** | https://gitfolio-api.vercel.app/api/v1 |
+| 🎥 **Demo video** | _add link_ |
+| 👤 **Sample portfolios** | [/u/kkpro2007](https://gitfolio-web.vercel.app/u/kkpro2007) · [/u/adigogetit](https://gitfolio-web.vercel.app/u/adigogetit) · [/u/agrimguptaa](https://gitfolio-web.vercel.app/u/agrimguptaa) · [/u/yashi022006](https://gitfolio-web.vercel.app/u/yashi022006) |
 
-## Tech Stack
-- **Frontend**: Next.js (App Router, TypeScript), Tailwind CSS, Lucide Icons, Recharts, `@dnd-kit/core` + `@dnd-kit/sortable`, `react-hook-form` + Zod, `isomorphic-dompurify`
-- **Backend**: Node.js, Express 4, Mongoose (MongoDB), `@octokit/rest`, `@octokit/graphql`, `groq-sdk`, `@react-pdf/renderer`, `zod`, `bcryptjs`, `jsonwebtoken`, `helmet`, `cors`, `express-rate-limit`, `express-mongo-sanitize`, `sanitize-html`
+## Test Credentials
+
+| Role | Email | Password | Portfolio |
+| :--- | :--- | :--- | :--- |
+| Admin | `admin@demo.com` | `Admin@123` | — |
+| Creator · Minimal | `kkpro@demo.com` | `Creator@123` | `/u/kkpro2007` |
+| Creator · Bento | `aditya@demo.com` | `Creator@123` | `/u/adigogetit` |
+| Creator · Terminal | `agrim@demo.com` | `Creator@123` | `/u/agrimguptaa` |
+| Creator · Minimal | `yashi@demo.com` | `Creator@123` | `/u/yashi022006` |
 
 ---
 
 ## Features
-- [x] **AUTH-1 / AUTH-2**: Email/Password Auth (bcrypt + JWT) + GitHub OAuth (`state` CSRF protection, AES-256-GCM encrypted token)
-- [x] **GEN-1 / GEN-2**: Paginated GitHub REST + GraphQL fetch (`contributionsCollection`) with real-time SSE generation checklist
-- [x] **GEN-3**: Documented repo scoring algorithm picking top 6 featured repos (excludes forks, archived, empty)
-- [x] **GEN-4**: Groq AI descriptions (`<= 220` chars) & 1–5 tech tags validated with Zod + retry + fallback
-- [x] **CACHE-1 / CACHE-2**: MongoDB TTL snapshots (0 GitHub calls on repeat) + conditional `If-None-Match` ETag requests + `ApiQuota` tracking
-- [x] **ED-1 / ED-2**: Split-screen editor with live mobile/desktop preview, drag-reorder (`dnd-kit`), custom projects, extra sections, autosave & undo
-- [x] **TPL-1 / TPL-2**: 3 visually distinct responsive templates (**Minimal**, **Bento**, **Terminal**) + accent color, light/dark mode, and font-pair controls
-- [x] **PUB-1 / PUB-2**: Publish/unpublish to `/u/:slug` (`404` when unpublished), unique slug validation with 3 suggestions, SEO meta, OG card image, `sitemap.xml`
-- [x] **PDF-1**: One-page, single-column, ATS-friendly resume PDF with clickable links via `@react-pdf/renderer`; creators can download their private draft directly from the editor before publishing, with an in-editor readiness checklist for missing resume details
-- [x] **EXP-1**: Export the editable portfolio as a standalone HTML page and hosting README in a downloadable ZIP
-- [x] **SYNC-1**: `isEdited`-preserving merge, 10-min cooldown (`429`), single-job lock (`409 SYNC_IN_PROGRESS`), deleted repo `isMissing` marking
-- [x] **AN-1 / ADM-1 / PRE-1**: Deduped daily view analytics, Admin KPIs + quota chart + takedown/restore, IP rate-limited visitor `/preview/:username`
 
----
-
-## Project Scoring Formula (`server/src/services/score.service.js`)
-Repositories are excluded if `fork === true`, `archived === true`, or `size === 0`.
-```text
-score =
-    30 * (log10(stars + 1) / log10(101))   // 0..30, saturates at 100 stars
-  + 25 * recency(pushedAt)                  // 1.0 if < 30 days, linear decay to 0 at 2 years
-  + 20 * readmeQuality                      // 0..1 (length, headings, images, setup section)
-  + 15 * (homepage ? 1 : 0)                 // Live demo bonus
-  + 10 * (topics.length > 0 ? 1 : 0)        // Discoverability bonus
-```
-1. All non-excluded repos (up to 300 most recent) are pre-scored without READMEs.
-2. READMEs are fetched **only** for the top 12 pre-scored candidates (trimmed to 6,000 chars, stripped of HTML/badges).
-3. Final top 6 repos by score are marked featured (`visible: true`).
-
----
+| | ID | Feature |
+| :-: | :-- | :-- |
+| ✅ | AUTH-1/2 | Email + password (bcrypt, JWT), GitHub OAuth with `state` CSRF check, AES-256-GCM encrypted tokens |
+| ✅ | GEN-1/2 | Paginated REST + GraphQL fetch, live **SSE** progress checklist |
+| ✅ | GEN-3/4 | Documented scoring picks top 6 repos; Groq AI copy validated by Zod with retry + fallback |
+| ✅ | CACHE-1/2 | MongoDB TTL snapshots (**0 GitHub calls on repeat**), ETag `If-None-Match`, quota tracking |
+| ✅ | ED-1/2 | Split editor, live mobile/desktop preview, drag-reorder, custom projects, extra sections, autosave + undo |
+| ✅ | TPL-1/2 | 3 distinct templates — **Minimal · Bento · Terminal** — with accent, light/dark and font controls |
+| ✅ | PUB-1/2 | `/u/:slug` publish (404 when unpublished), slug suggestions on 409, SEO meta, OG image, `sitemap.xml` |
+| ✅ | PDF-1 | One-page single-column ATS resume with clickable links |
+| ✅ | SYNC-1 | `isEdited`-safe merge, 10-min cooldown (429), atomic lock (409) with stale-lock recovery |
+| ✅ | AN-1 · ADM-1 · PRE-1 | Deduped analytics, admin KPIs + quota chart + takedown, IP-limited visitor preview |
+| ✅ | EXP-1 *(bonus)* | Download the portfolio as a standalone HTML ZIP |
+| ⬜ | AI-2 *(bonus)* | "Improve my README" diff — not done yet |
 
 ## Architecture
-```text
-[Next.js Client :3000]  ──(REST + SSE /api/v1)──▶  [Express API :5000]
-   │  SSR /u/[slug] + OG                               │
-   │  Editor + Recharts + dnd-kit                      ├──▶ [MongoDB] (users, snapshots[TTL], portfolios, generations, events[TTL], apiquota, templates)
-   │                                                   ├──▶ [GitHub REST + GraphQL] (via single github.service.js gatekeeper + ETags)
-   └─ /u/[slug]/resume.pdf ◀───(@react-pdf/renderer)───├──▶ [Groq LLM API] (JSON mode + Zod validation)
+
+```mermaid
+flowchart LR
+  U[Browser] -->|SSR /u/:slug · OG · sitemap| W[Next.js 15 on Vercel<br/>3D UI · editor · templates]
+  W -->|REST + SSE /api/v1| A[Express API on Vercel]
+  A --> G[github.service<br/>single gateway · ETags · quota]
+  G --> GH[(GitHub REST + GraphQL)]
+  A --> AI[Groq LLM<br/>JSON + Zod]
+  A --> PDF[react-pdf resume]
+  A --> M[(MongoDB Atlas)]
+  M --- C1[snapshots · TTL, pinned when live]
+  M --- C2[portfolios · isEdited fields]
+  M --- C3[events · TTL 180d · apiquota]
 ```
 
----
+**Cache path:** every generation checks `snapshots` first. A fresh snapshot means zero GitHub calls; otherwise one paginated repo fetch, READMEs for only the top 12 candidates, and the new snapshot is stored with a 24 h TTL. Snapshots behind a live portfolio are *pinned* so the TTL index never deletes them.
+
+## Scoring Formula — `server/src/services/score.service.js`
+
+Excluded: forks, archived and empty repos.
+
+```text
+score = 30 · log10(stars+1)/log10(101)   stars, saturates at 100
+      + 25 · recency(pushedAt)           1.0 under 30 days → 0 at 2 years
+      + 20 · readmeQuality               length, headings, images, setup section
+      + 15 · hasHomepage                 live demo
+      + 10 · hasTopics                   discoverability
+featured = top 6 by score (ties → most recent push)
+```
+
+## Tech Stack
+
+**Frontend** Next.js 15 (App Router, TS) · Tailwind · Three.js / react-three-fiber · Recharts · dnd-kit · react-hook-form + Zod · DOMPurify
+**Backend** Express 4 · Mongoose · Octokit REST + GraphQL · Groq SDK · @react-pdf/renderer · Zod · bcrypt · JWT · helmet · express-rate-limit · express-mongo-sanitize
+**Infra** Vercel (web + API) · MongoDB Atlas · Node test runner + mongodb-memory-server
 
 ## Local Setup
 
-### 1. Clone the repository
 ```bash
-git clone https://github.com/KKPRO2007/BTECH_ICP_IB_PS01.git
-cd BTECH_ICP_IB_PS01
+git clone https://github.com/KKPRO2007/BTECH_ICP_IB_PS01.git && cd BTECH_ICP_IB_PS01
+
+# API  → http://localhost:5000/api/v1
+cd server && npm install && cp .env.example .env   # fill MONGO_URI, JWT_SECRET, TOKEN_ENC_KEY, GROQ_API_KEY, GITHUB_APP_TOKEN
+npm run seed && npm run dev
+
+# Web  → http://localhost:3000
+cd ../client && npm install && cp .env.example .env.local && npm run dev
+
+# Tests (in-memory MongoDB, no Atlas needed)
+cd ../server && npm test
 ```
 
-### 2. Backend Setup
-```bash
-cd server
-npm install
-cp .env.example .env
-# Fill in MONGO_URI, JWT_SECRET, TOKEN_ENC_KEY (64 hex chars), GROQ_API_KEY, and optional GITHUB_APP_TOKEN
-npm run seed
-npm run dev
-```
+## API Docs
 
-### 3. Frontend Setup
-```bash
-cd ../client
-npm install
-cp .env.example .env.local
-# Confirm NEXT_PUBLIC_API_URL=http://localhost:5000/api/v1
-npm run dev
-```
-
-### 4. Run Tests
-```bash
-cd server
-npm test
-```
-
----
-
-## Test Credentials (from `npm run seed`)
-| Role | Email | Password | Portfolio Slug |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin@demo.com` | `Admin@123` | — |
-| **Creator 1** (Minimal) | `kkpro@demo.com` | `Creator@123` | `/u/kkpro2007` |
-| **Creator 2** (Bento) | `aditya@demo.com` | `Creator@123` | `/u/adigogetit` |
-| **Creator 3** (Terminal) | `agrim@demo.com` | `Creator@123` | `/u/agrimguptaa` |
-
----
-
-## API Documentation
-Import `docs/postman_collection.json` into Postman, or see `SPEC.md` for all `/api/v1` endpoints and request/response envelopes.
-
----
+Import [`docs/postman_collection.json`](docs/postman_collection.json) into Postman. Endpoint list and envelopes: [`SPEC.md`](SPEC.md). Prompts used: [`PROMPTS.md`](PROMPTS.md).
 
 ## Known Limitations
-- **GitHub Contribution Heatmap**: Requires a GitHub token (`GITHUB_APP_TOKEN` or user OAuth token) for GraphQL `contributionsCollection`; when no token is configured, the heatmap gracefully shows a placeholder/zero-token fallback notice.
-- **P2 Bonus Features**: AI "Improve my README" diff (`AI-2`) is not included in this release.
 
-The editor's **Export ZIP** action downloads `index.html` plus a short hosting guide. The exported page has no application runtime dependency; remote avatar images and portfolio links still require internet access.
+- Without `GITHUB_APP_TOKEN` the API falls back to GitHub's 60 requests/hour and the contribution heatmap shows a placeholder.
+- On Vercel serverless, generation runs inside the request; progress is persisted to MongoDB so the SSE stream replays it.
+- AI-2 "Improve my README" is not implemented.

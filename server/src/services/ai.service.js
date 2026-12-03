@@ -73,7 +73,41 @@ export function isLowConfidenceSource(cleanedReadme = '') {
   return nonAscii / cleanedReadme.length > 0.35;
 }
 
+/**
+ * Groq retires models (llama-3.3-70b-versatile disappeared and every call
+ * silently fell back). Try the configured model first, then known-good
+ * JSON-mode models, and remember the first one that answers.
+ */
+export const MODEL_CHAIN = [
+  ...new Set([env.groqModel, 'openai/gpt-oss-120b', 'qwen/qwen3.8-27b'].filter(Boolean)),
+];
+
+function isModelMissing(err) {
+  return err?.status === 404 || /model_not_found|decommissioned|does not exist/i.test(err?.message || '');
+}
+
 class AiService {
+  workingModel = null;
+
+  /** chat.completions.create with automatic fallback past retired models. */
+  async complete(client, params) {
+    const models = this.workingModel
+      ? [this.workingModel, ...MODEL_CHAIN.filter((m) => m !== this.workingModel)]
+      : MODEL_CHAIN;
+    let lastError;
+    for (const model of models) {
+      try {
+        const completion = await client.chat.completions.create({ ...params, model });
+        this.workingModel = model;
+        return completion;
+      } catch (err) {
+        lastError = err;
+        if (!isModelMissing(err)) throw err; // bad JSON, rate limits etc. bubble up
+      }
+    }
+    throw lastError;
+  }
+
   getClient() {
     if (!env.groqApiKey) return null;
     return new Groq({ apiKey: env.groqApiKey });
@@ -128,8 +162,7 @@ class AiService {
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const completion = await client.chat.completions.create({
-          model: env.groqModel,
+        const completion = await this.complete(client, {
           temperature: 0.3,
           response_format: { type: 'json_object' },
           messages: [
@@ -199,8 +232,7 @@ class AiService {
 
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const completion = await client.chat.completions.create({
-          model: env.groqModel,
+        const completion = await this.complete(client, {
           temperature: 0.4,
           response_format: { type: 'json_object' },
           messages: [

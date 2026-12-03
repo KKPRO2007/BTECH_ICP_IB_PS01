@@ -2,9 +2,22 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import Groq from 'groq-sdk';
-import sanitizeHtml from 'sanitize-html';
 import { z } from 'zod';
 import { env } from '../config/env.js';
+
+function stripAllHtml(input = '') {
+  return String(input)
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ')
+    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/gi, ' ')
+    .replace(/&amp;/gi, '&')
+    .replace(/&lt;/gi, '<')
+    .replace(/&gt;/gi, '>')
+    .replace(/&quot;/gi, '"')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,7 +58,7 @@ export function cleanReadme(rawReadme = '') {
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-  text = sanitizeHtml(text, { allowedTags: [], allowedAttributes: {} }).trim();
+  text = stripAllHtml(text);
   return text.slice(0, 6000);
 }
 
@@ -68,10 +81,7 @@ class AiService {
 
   buildProjectFallback(repo, cleanedReadme = '') {
     const lowConfidence = isLowConfidenceSource(cleanedReadme);
-    const rawDesc = sanitizeHtml(repo.description || '', {
-      allowedTags: [],
-      allowedAttributes: {},
-    }).trim();
+    const rawDesc = stripAllHtml(repo.description || '');
 
     const tags = [
       repo.language,
@@ -133,10 +143,7 @@ class AiService {
         const parsed = JSON.parse(content);
         const validated = ProjectAiSchema.parse({
           ...parsed,
-          description: sanitizeHtml(String(parsed.description || '').slice(0, 220), {
-            allowedTags: [],
-            allowedAttributes: {},
-          }).trim(),
+          description: stripAllHtml(String(parsed.description || '').slice(0, 220)),
         });
 
         return {
@@ -162,10 +169,7 @@ class AiService {
       ? `${profile.name} — Software Engineer`
       : 'Software Developer & Open-Source Builder';
     const fallbackBio =
-      sanitizeHtml(profile.bio || '', {
-        allowedTags: [],
-        allowedAttributes: {},
-      }).trim() ||
+      stripAllHtml(profile.bio || '') ||
       `Developer building projects in ${
         [...new Set(featuredRepos.map((r) => r.language).filter(Boolean))]
           .slice(0, 3)
@@ -210,14 +214,8 @@ class AiService {
           completion.choices?.[0]?.message?.content || '{}'
         );
         const validated = BioAiSchema.parse({
-          headline: sanitizeHtml(String(parsed.headline || ''), {
-            allowedTags: [],
-            allowedAttributes: {},
-          }).trim(),
-          bio: sanitizeHtml(String(parsed.bio || ''), {
-            allowedTags: [],
-            allowedAttributes: {},
-          }).trim(),
+          headline: stripAllHtml(String(parsed.headline || '')),
+          bio: stripAllHtml(String(parsed.bio || '')),
         });
 
         return {

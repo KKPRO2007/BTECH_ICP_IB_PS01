@@ -174,19 +174,19 @@ export default function LandingPage() {
         <div className="grid-backdrop pointer-events-none absolute inset-0 -z-20" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-shell to-transparent" />
 
-        <div className="w-full mx-auto max-w-[1760px] px-4 pb-56 pt-16 sm:px-6 lg:px-10 2xl:px-16 sm:pb-72 sm:pt-24">
+        <div className="w-full mx-auto max-w-[1760px] px-4 pb-40 pt-12 sm:px-6 sm:pb-52 sm:pt-16 lg:flex lg:min-h-[calc(100svh-65px)] lg:flex-col lg:items-start lg:justify-center lg:px-10 lg:pb-16 lg:pt-6 2xl:px-16">
           <span className="inline-flex animate-fade-up items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             GitHub → live portfolio + resume PDF in seconds
           </span>
 
-          <h1 className="headline-display mt-6 animate-fade-up text-[13vw] text-white [animation-delay:80ms] sm:text-7xl lg:text-8xl 2xl:text-[9.5rem]">
+          <h1 className="headline-display mt-5 animate-fade-up text-[13vw] text-white [animation-delay:80ms] sm:text-7xl lg:text-[clamp(4.5rem,min(8.2vw,14.5vh),9rem)]">
             Turn your <span className="text-primary">GitHub</span>
             <br />
             into a <span className="text-primary">live portfolio</span>
           </h1>
 
-          <div className="mt-6 flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
+          <div className="mt-6 flex w-full flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
               <p className="max-w-xl animate-fade-up text-base text-ink/75 [animation-delay:160ms] sm:text-lg">
                 Type a username. We rank your best repositories, turn READMEs into sharp
@@ -196,7 +196,7 @@ export default function LandingPage() {
               <form
                 onSubmit={handlePreviewSubmit}
                 noValidate
-                className="mt-8 flex max-w-xl animate-fade-up flex-col gap-3 [animation-delay:240ms] sm:flex-row"
+                className="mt-6 flex max-w-xl animate-fade-up flex-col gap-3 [animation-delay:240ms] sm:flex-row"
               >
                 <label htmlFor="hero-username" className="sr-only">
                   GitHub username

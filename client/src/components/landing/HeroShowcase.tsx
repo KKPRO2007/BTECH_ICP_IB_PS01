@@ -53,14 +53,14 @@ function GenerationTerminal() {
   const done = Math.min(active, STEPS.length);
 
   return (
-    <div className="glow-card w-[340px] overflow-hidden p-0 font-mono text-[12px]">
+    <div className="glow-card w-[300px] overflow-hidden p-0 font-mono text-[11px]">
       <div className="flex items-center gap-1.5 border-b border-line bg-surface-2 px-4 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full bg-danger/70" />
         <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
         <span className="h-2.5 w-2.5 rounded-full bg-primary/80" />
         <span className="ml-2 text-ink/50">GET /generations/:id/stream</span>
       </div>
-      <ol className="space-y-2 px-4 py-4">
+      <ol className="space-y-1.5 px-4 py-3">
         {STEPS.map((step, i) => {
           const state = i < done ? 'done' : i === active ? 'running' : 'pending';
           return (
@@ -98,7 +98,7 @@ function GenerationTerminal() {
 
 function PortfolioCard() {
   return (
-    <div className="glow-card w-[300px] p-5">
+    <div className="glow-card w-[270px] p-4">
       <div className="flex items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -118,7 +118,7 @@ function PortfolioCard() {
         </span>
       </div>
 
-      <div className="mt-4 space-y-2">
+      <div className="mt-3 space-y-1.5">
         {['gitfolio-studio', 'schedul-ai', 'edge-cache-proxy'].map((repo, i) => (
           <div
             key={repo}
@@ -156,13 +156,13 @@ function PortfolioCard() {
 export function HeroShowcase() {
   return (
     <div
-      className="relative hidden h-[420px] w-[560px] [perspective:1400px] lg:block"
+      className="relative hidden h-[350px] w-[600px] shrink-0 [perspective:1400px] lg:block"
       aria-hidden="true"
     >
-      <div className="absolute left-0 top-4 animate-float-slow [transform:rotateY(14deg)_rotateX(6deg)]">
+      <div className="absolute left-0 top-0 animate-float-slow [transform:rotateY(14deg)_rotateX(6deg)]">
         <GenerationTerminal />
       </div>
-      <div className="absolute bottom-0 right-0 animate-float-slower [transform:rotateY(-12deg)_rotateX(4deg)]">
+      <div className="absolute right-0 top-10 animate-float-slower [transform:rotateY(-12deg)_rotateX(4deg)]">
         <PortfolioCard />
       </div>
     </div>

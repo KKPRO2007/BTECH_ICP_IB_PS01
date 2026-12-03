@@ -2,345 +2,124 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from 'recharts';
-import { Shield, AlertTriangle, RotateCcw, Loader2 } from 'lucide-react';
+import Link from 'next/link';
+import { BookOpen, Shield } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
-import { apiFetch, ApiClientError, getToken } from '@/lib/api';
+import { OverviewPanel } from '@/components/admin/OverviewPanel';
+import { PortfoliosPanel } from '@/components/admin/PortfoliosPanel';
+import { UsersPanel } from '@/components/admin/UsersPanel';
+import { GenerationsPanel } from '@/components/admin/GenerationsPanel';
+import { TemplatesPanel } from '@/components/admin/TemplatesPanel';
+import { apiFetch, ApiClientError, getApiBaseUrl, getToken } from '@/lib/api';
+import type { UserProfile } from '@/types/portfolio';
 
-interface AdminStats {
-  totalUsers: number;
-  totalPortfolios: number;
-  publishedPortfolios: number;
-  totalGenerations: number;
-  totalGithubCalls: number;
-  totalCacheHits: number;
-  latestQuota: { remaining: number; limit: number; tokenType: string };
-}
-
-interface QuotaSample {
-  id: string;
-  tokenType: string;
-  remaining: number;
-  sampledAt: string;
-}
-
-interface AdminPortfolio {
-  id: string;
-  slug: string;
-  githubUsername: string;
-  status: string;
-  takedownReason: string;
-  owner: { name: string; email: string };
-}
-
-interface AdminGeneration {
-  id: string;
-  username: string;
-  status: string;
-  githubCalls: number;
-  cacheHits: number;
-  aiTokens: number;
-  createdAt: string;
-}
+const TABS = ['Overview', 'Portfolios', 'Users', 'Generations', 'Templates'] as const;
+type Tab = (typeof TABS)[number];
 
 export default function AdminPage() {
   const router = useRouter();
-  const [stats, setStats] = useState<AdminStats | null>(null);
-  const [quota, setQuota] = useState<QuotaSample[]>([]);
-  const [portfolios, setPortfolios] = useState<AdminPortfolio[]>([]);
-  const [generations, setGenerations] = useState<AdminGeneration[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [takedownTarget, setTakedownTarget] = useState<AdminPortfolio | null>(
-    null
-  );
-  const [reason, setReason] = useState('');
+  const [me, setMe] = useState<UserProfile | null>(null);
+  const [denied, setDenied] = useState(false);
+  const [tab, setTab] = useState<Tab>('Overview');
 
-  async function loadAll() {
-    setLoading(true);
-    setError('');
-    try {
-      const [s, q, p, g] = await Promise.all([
-        apiFetch<AdminStats>('/admin/stats'),
-        apiFetch<{ items: QuotaSample[] }>('/admin/quota'),
-        apiFetch<{ items: AdminPortfolio[] }>('/admin/portfolios?limit=20'),
-        apiFetch<{ items: AdminGeneration[] }>('/admin/generations?limit=20'),
-      ]);
-      setStats(s);
-      setQuota(q.items);
-      setPortfolios(p.items);
-      setGenerations(g.items);
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 401) {
-        router.replace('/login');
-        return;
-      }
-      setError(
-        err instanceof ApiClientError
-          ? err.message
-          : 'Admin access required.'
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
+  // The server enforces ADMIN on every /admin route; this check only decides
+  // what to render so a creator sees a clear message instead of failed calls.
   useEffect(() => {
     if (!getToken()) {
       router.replace('/login');
       return;
     }
-    loadAll();
+    apiFetch<{ user: UserProfile }>('/auth/me')
+      .then(({ user }) => {
+        if (user.role !== 'ADMIN') setDenied(true);
+        else setMe(user);
+      })
+      .catch((err) => {
+        if (err instanceof ApiClientError && err.status === 401) router.replace('/login');
+        else setDenied(true);
+      });
   }, [router]);
 
-  async function submitModeration(
-    id: string,
-    action: 'TAKEDOWN' | 'RESTORE',
-    reasonText = ''
-  ) {
-    try {
-      await apiFetch(`/admin/portfolios/${id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ action, reason: reasonText }),
-      });
-      setTakedownTarget(null);
-      setReason('');
-      loadAll();
-    } catch (err) {
-      setError(
-        err instanceof ApiClientError ? err.message : 'Moderation failed.'
-      );
-    }
+  // Remember the last tab via the URL hash so a refresh stays put.
+  useEffect(() => {
+    const fromHash = decodeURIComponent(window.location.hash.slice(1)) as Tab;
+    if (TABS.includes(fromHash)) setTab(fromHash);
+  }, []);
+
+  function selectTab(next: Tab) {
+    setTab(next);
+    window.history.replaceState(null, '', `#${next}`);
   }
 
   return (
     <div className="min-h-screen bg-shell text-ink">
       <Navbar />
-      <main className="w-full mx-auto max-w-[1760px] px-4 py-8 sm:px-6 lg:px-10 2xl:px-16">
-        <div className="flex items-center gap-2">
-          <Shield className="h-6 w-6 text-accent" />
-          <h1 className="headline-display text-4xl text-white sm:text-5xl">Admin Console</h1>
+      <main className="mx-auto w-full max-w-[1760px] px-4 py-8 sm:px-6 lg:px-10 2xl:px-16">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-primary">
+              <Shield className="h-4 w-4" /> Platform operator
+            </p>
+            <h1 className="headline-display mt-2 text-5xl text-white sm:text-6xl">Admin console</h1>
+          </div>
+          <a
+            href={`${getApiBaseUrl()}/docs`}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-ghost self-start px-4 py-2 sm:self-auto"
+          >
+            <BookOpen className="h-4 w-4" /> API docs
+          </a>
         </div>
 
-        {error && (
-          <div className="mt-4 rounded-xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger">
-            {error}
+        {denied ? (
+          <div role="alert" className="glow-card mt-8 p-8 text-center">
+            <p className="headline-display text-3xl text-white">Admins only</p>
+            <p className="mt-2 text-sm text-ink/60">This console is for platform operators.</p>
+            <Link href="/app" className="btn-lime mt-6">
+              Back to my dashboard
+            </Link>
           </div>
-        )}
-
-        {loading ? (
-          <div className="mt-10 flex justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        ) : !me ? (
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-busy="true">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="glow-card h-32 animate-pulse" />
+            ))}
           </div>
-        ) : stats ? (
-          <div className="mt-6 space-y-6">
-            {/* KPIs */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {[
-                { label: 'Total Users', value: stats.totalUsers },
-                {
-                  label: 'Published / Total Portfolios',
-                  value: `${stats.publishedPortfolios} / ${stats.totalPortfolios}`,
-                },
-                {
-                  label: 'GitHub Calls / Cache Hits',
-                  value: `${stats.totalGithubCalls} / ${stats.totalCacheHits}`,
-                },
-                {
-                  label: 'Remaining GitHub Quota',
-                  value: `${stats.latestQuota.remaining.toLocaleString()} / ${stats.latestQuota.limit.toLocaleString()}`,
-                },
-              ].map((kpi) => (
-                <div
-                  key={kpi.label}
-                  className="glow-card p-5"
+        ) : (
+          <>
+            <div
+              role="tablist"
+              aria-label="Admin sections"
+              className="mt-8 flex gap-1 overflow-x-auto border-b border-line"
+            >
+              {TABS.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  role="tab"
+                  id={`tab-${t}`}
+                  aria-selected={tab === t}
+                  aria-controls={`panel-${t}`}
+                  onClick={() => selectTab(t)}
+                  className={`-mb-px whitespace-nowrap border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+                    tab === t
+                      ? 'border-primary text-primary'
+                      : 'border-transparent text-ink/60 hover:text-white'
+                  }`}
                 >
-                  <p className="text-xs text-ink/60">{kpi.label}</p>
-                  <p className="mt-1 font-mono text-xl font-bold text-white">
-                    {kpi.value}
-                  </p>
-                </div>
+                  {t}
+                </button>
               ))}
             </div>
-
-            {/* Quota Usage Chart */}
-            <div className="glow-card p-6">
-              <h2 className="mb-4 text-base font-semibold text-white">
-                GitHub API Remaining Quota History
-              </h2>
-              <div className="h-52 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart
-                    data={quota.map((q) => ({
-                      time: new Date(q.sampledAt).toLocaleTimeString(),
-                      remaining: q.remaining,
-                    }))}
-                  >
-                    <XAxis dataKey="time" stroke="#64748b" fontSize={11} />
-                    <YAxis stroke="#64748b" fontSize={11} />
-                    <Tooltip />
-                    <Area
-                      type="monotone"
-                      dataKey="remaining"
-                      stroke="#A3E635"
-                      fill="#A3E635"
-                      fillOpacity={0.2}
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
+            <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="mt-6">
+              {tab === 'Overview' && <OverviewPanel />}
+              {tab === 'Portfolios' && <PortfoliosPanel />}
+              {tab === 'Users' && <UsersPanel currentUserId={me.id} />}
+              {tab === 'Generations' && <GenerationsPanel />}
+              {tab === 'Templates' && <TemplatesPanel />}
             </div>
-
-            {/* Portfolios Moderation Table */}
-            <div className="glow-card p-6">
-              <h2 className="mb-4 text-base font-semibold text-white">
-                Portfolios &amp; Takedown Control
-              </h2>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-line text-ink/55">
-                    <tr>
-                      <th className="py-2 pr-4">Slug</th>
-                      <th className="py-2 pr-4">Owner</th>
-                      <th className="py-2 pr-4">Status</th>
-                      <th className="py-2 pr-4">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {portfolios.map((p) => (
-                      <tr key={p.id}>
-                        <td className="py-3 pr-4 font-mono text-white">
-                          /u/{p.slug}
-                        </td>
-                        <td className="py-3 pr-4 text-ink/75">
-                          {p.owner?.email}
-                        </td>
-                        <td className="py-3 pr-4">
-                          <span
-                            className={`rounded-full px-2 py-0.5 font-semibold ${
-                              p.status === 'PUBLISHED'
-                                ? 'bg-accent/15 text-accent'
-                                : p.status === 'TAKEN_DOWN'
-                                  ? 'bg-danger/15 text-danger'
-                                  : 'bg-line text-white'
-                            }`}
-                          >
-                            {p.status}
-                          </span>
-                        </td>
-                        <td className="py-3 pr-4">
-                          {p.status === 'TAKEN_DOWN' ? (
-                            <button
-                              type="button"
-                              onClick={() => submitModeration(p.id, 'RESTORE')}
-                              className="inline-flex items-center gap-1 rounded bg-accent/20 px-2.5 py-1 text-accent"
-                            >
-                              <RotateCcw className="h-3 w-3" /> Restore
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setTakedownTarget(p)}
-                              className="inline-flex items-center gap-1 rounded bg-danger/20 px-2.5 py-1 text-danger"
-                            >
-                              <AlertTriangle className="h-3 w-3" /> Take Down
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-
-            {/* Generation Logs Table */}
-            <div className="glow-card p-6">
-              <h2 className="mb-4 text-base font-semibold text-white">
-                Recent Generation Logs
-              </h2>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="border-b border-line text-ink/55">
-                    <tr>
-                      <th className="py-2 pr-4">Username</th>
-                      <th className="py-2 pr-4">Status</th>
-                      <th className="py-2 pr-4">GitHub Calls</th>
-                      <th className="py-2 pr-4">Cache Hits</th>
-                      <th className="py-2 pr-4">AI Tokens</th>
-                      <th className="py-2 pr-4">Timestamp</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/5">
-                    {generations.map((g) => (
-                      <tr key={g.id}>
-                        <td className="py-2.5 pr-4 font-mono text-white">
-                          @{g.username}
-                        </td>
-                        <td className="py-2.5 pr-4">{g.status}</td>
-                        <td className="py-2.5 pr-4 font-mono">
-                          {g.githubCalls}
-                        </td>
-                        <td className="py-2.5 pr-4 font-mono text-accent">
-                          {g.cacheHits}
-                        </td>
-                        <td className="py-2.5 pr-4 font-mono">{g.aiTokens}</td>
-                        <td className="py-2.5 pr-4 text-ink/60">
-                          {new Date(g.createdAt).toLocaleString()}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        {takedownTarget && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-            <div className="w-full max-w-md glow-card p-6">
-              <h3 className="text-lg font-bold text-white">
-                Take down /u/{takedownTarget.slug}
-              </h3>
-              <p className="mt-1 text-xs text-ink/65">
-                Provide a reason. The owner will see this notice on their
-                dashboard.
-              </p>
-              <textarea
-                rows={3}
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="Reason for takedown..."
-                className="mt-4 w-full rounded-xl border border-line bg-shell p-3 text-sm text-white"
-              />
-              <div className="mt-4 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setTakedownTarget(null)}
-                  className="rounded-lg border border-line px-3 py-1.5 text-xs text-white"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    submitModeration(takedownTarget.id, 'TAKEDOWN', reason)
-                  }
-                  className="rounded-lg bg-danger px-3 py-1.5 text-xs font-semibold text-white"
-                >
-                  Confirm Takedown
-                </button>
-              </div>
-            </div>
-          </div>
+          </>
         )}
       </main>
     </div>

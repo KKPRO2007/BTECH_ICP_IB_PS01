@@ -19,8 +19,11 @@ import {
   syncMyPortfolio,
   publishMyPortfolio,
   unpublishMyPortfolio,
-  getMyAnalytics,
 } from '../controllers/portfolio.controller.js';
+import {
+  getMyAnalytics,
+  downloadMyAnalyticsCsv,
+} from '../controllers/analytics.controller.js';
 import {
   getPublicPortfolio,
   downloadPublicResumePdf,
@@ -127,6 +130,12 @@ router.get(
   requireAuth,
   requireRole('CREATOR', 'ADMIN'),
   getMyAnalytics
+);
+router.get(
+  '/portfolios/me/analytics.csv',
+  requireAuth,
+  requireRole('CREATOR', 'ADMIN'),
+  downloadMyAnalyticsCsv
 );
 
 // Notifications (owner-only: every query is scoped to req.user.id)

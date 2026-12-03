@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Event, Generation, Portfolio, SLUG_PATTERN } from '../models/index.js';
+import { Generation, Portfolio, SLUG_PATTERN } from '../models/index.js';
 import { generateResumePdfBuffer } from '../services/pdf.service.js';
 import { syncCreatorPortfolio } from '../services/sync.service.js';
 import { decryptToken } from '../utils/crypto.js';
@@ -228,95 +228,6 @@ export async function unpublishMyPortfolio(req, res, next) {
     await portfolio.populate('snapshot');
 
     return ok(res, { portfolio }, 'Portfolio unpublished.');
-  } catch (err) {
-    next(err);
-  }
-}
-
-/**
- * Last-30-days analytics. Counting is done inside MongoDB with an aggregation
- * pipeline instead of loading every event into Node.
- */
-export async function getMyAnalytics(req, res, next) {
-  try {
-    const portfolio = await findOwnPortfolio(req.user.id).select('projects').lean();
-    if (!portfolio) {
-      return ok(res, {
-        totals: { views: 0, resumeDownloads: 0, projectClicks: 0 },
-        viewsSeries: [],
-        topProjects: [],
-        referrers: [],
-      });
-    }
-
-    const since = new Date(Date.now() - 30 * 86400000);
-    const match = { portfolioId: portfolio._id, at: { $gte: since } };
-
-    const [facets] = await Event.aggregate([
-      { $match: match },
-      {
-        $facet: {
-          totals: [{ $group: { _id: '$type', count: { $sum: 1 } } }],
-          daily: [
-            {
-              $group: {
-                _id: { $dateToString: { format: '%Y-%m-%d', date: '$at' } },
-                views: { $sum: { $cond: [{ $eq: ['$type', 'VIEW'] }, 1, 0] } },
-                downloads: {
-                  $sum: { $cond: [{ $eq: ['$type', 'RESUME_DOWNLOAD'] }, 1, 0] },
-                },
-                clicks: {
-                  $sum: { $cond: [{ $eq: ['$type', 'PROJECT_CLICK'] }, 1, 0] },
-                },
-              },
-            },
-            { $sort: { _id: 1 } },
-          ],
-          topProjects: [
-            { $match: { type: 'PROJECT_CLICK', projectId: { $ne: null } } },
-            { $group: { _id: '$projectId', clicks: { $sum: 1 } } },
-            { $sort: { clicks: -1 } },
-            { $limit: 6 },
-          ],
-          referrers: [
-            { $match: { type: 'VIEW' } },
-            { $group: { _id: { $ifNull: ['$referrer', 'direct'] }, count: { $sum: 1 } } },
-            { $sort: { count: -1 } },
-            { $limit: 8 },
-          ],
-        },
-      },
-    ]);
-
-    const totalsByType = Object.fromEntries(
-      facets.totals.map((t) => [t._id, t.count])
-    );
-    const titleById = new Map(
-      (portfolio.projects || []).map((p) => [String(p.id), p.title])
-    );
-
-    return ok(res, {
-      totals: {
-        views: totalsByType.VIEW || 0,
-        resumeDownloads: totalsByType.RESUME_DOWNLOAD || 0,
-        projectClicks: totalsByType.PROJECT_CLICK || 0,
-      },
-      viewsSeries: facets.daily.map((d) => ({
-        date: d._id,
-        views: d.views,
-        downloads: d.downloads,
-        clicks: d.clicks,
-      })),
-      topProjects: facets.topProjects.map((p) => ({
-        projectId: p._id,
-        title: titleById.get(String(p._id)) || p._id,
-        clicks: p.clicks,
-      })),
-      referrers: facets.referrers.map((r) => ({
-        referrer: r._id,
-        count: r.count,
-      })),
-    });
   } catch (err) {
     next(err);
   }

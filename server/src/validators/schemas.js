@@ -106,6 +106,28 @@ export const publicEventSchema = z.object({
   referrer: z.string().max(250).optional(),
 });
 
+export const adminUserUpdateSchema = z
+  .object({
+    isActive: z.boolean().optional(),
+    role: z.enum(['ADMIN', 'CREATOR']).optional(),
+  })
+  .strict()
+  .refine((body) => body.isActive !== undefined || body.role !== undefined, {
+    message: 'Provide isActive and/or role to update.',
+  });
+
+export const adminTemplateUpdateSchema = z
+  .object({
+    isActive: z.boolean().optional(),
+    name: z.string().trim().min(2).max(60).optional(),
+    description: z.string().trim().max(300).optional(),
+    tagline: z.string().trim().max(120).optional(),
+  })
+  .strict()
+  .refine((body) => Object.keys(body).length > 0, {
+    message: 'Provide at least one field to update.',
+  });
+
 export const adminPortfolioActionSchema = z
   .object({
     action: z.enum(['TAKEDOWN', 'RESTORE']),

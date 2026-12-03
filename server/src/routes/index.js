@@ -34,6 +34,11 @@ import {
   getAdminGenerations,
   getAdminPortfolios,
   getAdminUsers,
+  getAdminQuotaSeries,
+  getAdminGenerationById,
+  updateAdminUser,
+  getAdminTemplates,
+  updateAdminTemplate,
   takedownOrRestorePortfolio,
 } from '../controllers/admin.controller.js';
 import {
@@ -56,6 +61,8 @@ import {
   updatePortfolioSchema,
   publicEventSchema,
   adminPortfolioActionSchema,
+  adminUserUpdateSchema,
+  adminTemplateUpdateSchema,
 } from '../validators/schemas.js';
 
 const router = Router();
@@ -141,9 +148,26 @@ router.get('/templates', listTemplates);
 // Admin
 router.get('/admin/stats', requireAuth, requireRole('ADMIN'), getAdminStats);
 router.get('/admin/quota', requireAuth, requireRole('ADMIN'), getAdminQuota);
+router.get('/admin/quota/series', requireAuth, requireRole('ADMIN'), getAdminQuotaSeries);
 router.get('/admin/generations', requireAuth, requireRole('ADMIN'), getAdminGenerations);
+router.get('/admin/generations/:id', requireAuth, requireRole('ADMIN'), getAdminGenerationById);
 router.get('/admin/portfolios', requireAuth, requireRole('ADMIN'), getAdminPortfolios);
 router.get('/admin/users', requireAuth, requireRole('ADMIN'), getAdminUsers);
+router.patch(
+  '/admin/users/:id',
+  requireAuth,
+  requireRole('ADMIN'),
+  validateBody(adminUserUpdateSchema),
+  updateAdminUser
+);
+router.get('/admin/templates', requireAuth, requireRole('ADMIN'), getAdminTemplates);
+router.patch(
+  '/admin/templates/:key',
+  requireAuth,
+  requireRole('ADMIN'),
+  validateBody(adminTemplateUpdateSchema),
+  updateAdminTemplate
+);
 router.patch(
   '/admin/portfolios/:id',
   requireAuth,

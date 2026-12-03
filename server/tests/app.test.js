@@ -22,7 +22,7 @@ test('generateResumePdfBuffer renders a valid non-empty one-page PDF buffer', as
         id: '1',
         title: 'gitfolio-studio',
         description: { value: 'GitHub to portfolio and ATS PDF generator.', isEdited: false },
-        tags: ['Next.js', 'Express', 'PostgreSQL'],
+        tags: ['Next.js', 'Express', 'MongoDB'],
         repoUrl: 'https://github.com/KKPRO2007/gitfolio-studio',
         liveUrl: 'https://gitfolio.demo.dev',
         visible: true,

@@ -1,6 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { prisma } from '../config/db.js';
+import { User } from '../models/index.js';
 import { env } from '../config/env.js';
 import { signAccessToken } from '../middlewares/auth.middleware.js';
 import { encryptToken } from '../utils/crypto.js';
@@ -8,7 +8,7 @@ import { ApiError, ok } from '../utils/errors.js';
 
 function sanitizeUser(user) {
   return {
-    id: user.id,
+    id: String(user.id),
     name: user.name,
     email: user.email,
     role: user.role,
@@ -19,21 +19,20 @@ function sanitizeUser(user) {
 
 export async function register(req, res, next) {
   try {
-    const { name, email, password } = req.body;
-    const existing = await prisma.user.findUnique({ where: { email } });
+    const { name, password } = req.body;
+    const email = String(req.body.email).toLowerCase();
+    const existing = await User.exists({ email });
     if (existing) {
       throw new ApiError(409, 'EMAIL_EXISTS', 'An account with this email already exists.');
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
-    const user = await prisma.user.create({
-      data: {
-        name,
-        email,
-        passwordHash,
-        role: 'CREATOR',
-        isActive: true,
-      },
+    const user = await User.create({
+      name,
+      email,
+      passwordHash,
+      role: 'CREATOR',
+      isActive: true,
     });
 
     const accessToken = signAccessToken(user);
@@ -50,8 +49,10 @@ export async function register(req, res, next) {
 
 export async function login(req, res, next) {
   try {
-    const { email, password } = req.body;
-    const user = await prisma.user.findUnique({ where: { email } });
+    const { password } = req.body;
+    const email = String(req.body.email).toLowerCase();
+    // passwordHash is select:false, so it must be requested explicitly
+    const user = await User.findOne({ email }).select('+passwordHash');
     if (!user || !user.passwordHash) {
       throw new ApiError(401, 'INVALID_CREDENTIALS', 'Invalid email or password.');
     }
@@ -165,32 +166,30 @@ export async function githubAuthCallback(req, res, next) {
     const githubId = String(ghUser.id);
     const githubUsername = String(ghUser.login).toLowerCase();
 
-    let user = await prisma.user.findFirst({
-      where: { OR: [{ githubId }, { email: email.toLowerCase() }] },
+    let user = await User.findOne({
+      $or: [{ githubId }, { email: email.toLowerCase() }],
     });
 
     if (user) {
-      user = await prisma.user.update({
-        where: { id: user.id },
-        data: {
-          githubId,
-          githubUsername,
-          githubToken: encryptedToken,
-          name: user.name || ghUser.name || ghUser.login,
-        },
-      });
+      user.githubId = githubId;
+      user.githubUsername = githubUsername;
+      user.githubToken = encryptedToken;
+      user.name = user.name || ghUser.name || ghUser.login;
+      await user.save();
     } else {
-      user = await prisma.user.create({
-        data: {
-          name: ghUser.name || ghUser.login,
-          email: email.toLowerCase(),
-          githubId,
-          githubUsername,
-          githubToken: encryptedToken,
-          role: 'CREATOR',
-          isActive: true,
-        },
+      user = await User.create({
+        name: ghUser.name || ghUser.login,
+        email: email.toLowerCase(),
+        githubId,
+        githubUsername,
+        githubToken: encryptedToken,
+        role: 'CREATOR',
+        isActive: true,
       });
+    }
+
+    if (!user.isActive) {
+      throw new ApiError(403, 'ACCOUNT_DISABLED', 'This account has been disabled.');
     }
 
     const accessToken = signAccessToken(user);

@@ -39,7 +39,7 @@ Type a GitHub username. Get a live, customizable developer portfolio website and
 - [x] **ED-1 / ED-2**: Split-screen editor with live mobile/desktop preview, drag-reorder (`dnd-kit`), custom projects, extra sections, autosave & undo
 - [x] **TPL-1 / TPL-2**: 3 visually distinct responsive templates (**Minimal**, **Bento**, **Terminal**) + accent color, light/dark mode, and font-pair controls
 - [x] **PUB-1 / PUB-2**: Publish/unpublish to `/u/:slug` (`404` when unpublished), unique slug validation with 3 suggestions, SEO meta, OG card image, `sitemap.xml`
-- [x] **PDF-1**: One-page, single-column, ATS-friendly resume PDF with clickable links via `@react-pdf/renderer`; creators can download their private draft directly from the editor before publishing
+- [x] **PDF-1**: One-page, single-column, ATS-friendly resume PDF with clickable links via `@react-pdf/renderer`; creators can download their private draft directly from the editor before publishing, with an in-editor readiness checklist for missing resume details
 - [x] **EXP-1**: Export the editable portfolio as a standalone HTML page and hosting README in a downloadable ZIP
 - [x] **SYNC-1**: `isEdited`-preserving merge, 10-min cooldown (`429`), single-job lock (`409 SYNC_IN_PROGRESS`), deleted repo `isMissing` marking
 - [x] **AN-1 / ADM-1 / PRE-1**: Deduped daily view analytics, Admin KPIs + quota chart + takedown/restore, IP rate-limited visitor `/preview/:username`

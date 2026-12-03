@@ -16,6 +16,7 @@ const EDITABLE_FIELDS = [
   'sections',
   'templateId',
   'theme',
+  'resumeLayout',
 ];
 
 function findOwnPortfolio(userId) {
@@ -84,7 +85,7 @@ export async function downloadMyResumePdf(req, res, next) {
       throw new ApiError(409, 'PORTFOLIO_GENERATING', 'Your portfolio is still being generated. Try again shortly.');
     }
 
-    const pdfBuffer = await generateResumePdfBuffer(portfolio.toJSON());
+    const pdfBuffer = await generateResumePdfBuffer(portfolio.toJSON(), { layout: req.query.layout });
     const baseName = String(portfolio.slug || portfolio.githubUsername || 'gitfolio-resume')
       .replace(/[^a-z0-9-]/gi, '-')
       .replace(/^-+|-+$/g, '') || 'gitfolio-resume';

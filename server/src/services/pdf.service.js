@@ -9,7 +9,7 @@ import {
   renderToBuffer,
 } from '@react-pdf/renderer';
 
-const styles = StyleSheet.create({
+const classicStyles = StyleSheet.create({
   page: {
     paddingTop: 28,
     paddingBottom: 28,
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
   },
 });
 
-function ResumeDocument({ portfolio }) {
+function ResumeDocument({ portfolio, styles }) {
   const h = React.createElement;
   const visibleProjects = (Array.isArray(portfolio.projects) ? portfolio.projects : [])
     .filter((p) => p.visible !== false)
@@ -146,14 +146,14 @@ function ResumeDocument({ portfolio }) {
           portfolio.contactEmail
             ? h(
                 Link,
-                { src: `mailto:${portfolio.contactEmail}`, style: styles.link },
+                { src: `mailto:${portfolio.contactEmail}`, style: styles.headerLink || styles.link },
                 portfolio.contactEmail
               )
             : null,
           githubUrl
             ? h(
                 Link,
-                { src: githubUrl, style: styles.link },
+                { src: githubUrl, style: styles.headerLink || styles.link },
                 `github.com/${portfolio.githubUsername}`
               )
             : null,
@@ -162,7 +162,7 @@ function ResumeDocument({ portfolio }) {
                 Link,
                 {
                   src: `${process.env.CLIENT_URL || 'http://localhost:3000'}/u/${portfolio.slug}`,
-                  style: styles.link,
+                  style: styles.headerLink || styles.link,
                 },
                 `Portfolio (/u/${portfolio.slug})`
               )
@@ -304,12 +304,70 @@ function ResumeDocument({ portfolio }) {
   );
 }
 
+export const RESUME_LAYOUTS = ['classic', 'modern'];
+
+/** Relative luminance check so header text stays readable on any accent. */
+function textOn(hex = '') {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return '#FFFFFF';
+  const n = parseInt(m[1], 16);
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255].map((v) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.35 ? '#0B0B0B' : '#FFFFFF';
+}
+
+/**
+ * "Modern": same single-column ATS-safe structure, but a solid accent header
+ * band and accent section markers. Built per request from the creator's
+ * accent colour.
+ */
+function modernStyles(accent = '#4F46E5') {
+  const ink = textOn(accent);
+  return StyleSheet.create({
+    ...classicStyles,
+    page: { ...classicStyles.page, paddingTop: 0, paddingHorizontal: 0 },
+    header: {
+      backgroundColor: accent,
+      paddingTop: 24,
+      paddingBottom: 14,
+      paddingHorizontal: 34,
+      marginBottom: 12,
+    },
+    name: { ...classicStyles.name, fontSize: 21, color: ink },
+    headline: { ...classicStyles.headline, color: ink, opacity: 0.9 },
+    contactLine: { ...classicStyles.contactLine, color: ink },
+    headerLink: { color: ink, textDecoration: 'none' },
+    section: { ...classicStyles.section, paddingHorizontal: 34 },
+    sectionTitle: {
+      fontSize: 10,
+      fontFamily: 'Helvetica-Bold',
+      textTransform: 'uppercase',
+      letterSpacing: 1,
+      color: '#0F172A',
+      borderLeftWidth: 3,
+      borderLeftColor: accent,
+      paddingLeft: 6,
+      marginBottom: 6,
+    },
+  });
+}
+
+export function resumeStyles(layout = 'classic', accent) {
+  return layout === 'modern' ? modernStyles(accent) : classicStyles;
+}
+
 /**
  * Render an ATS-friendly, single-column one-page resume PDF buffer.
  * @param {object} portfolio
+ * @param {{ layout?: 'classic' | 'modern' }} [options] overrides portfolio.resumeLayout
  * @returns {Promise<Buffer>}
  */
-export async function generateResumePdfBuffer(portfolio) {
-  const doc = React.createElement(ResumeDocument, { portfolio });
+export async function generateResumePdfBuffer(portfolio, options = {}) {
+  const requested = options.layout || portfolio.resumeLayout;
+  const layout = RESUME_LAYOUTS.includes(requested) ? requested : 'classic';
+  const styles = resumeStyles(layout, portfolio.theme?.accent);
+  const doc = React.createElement(ResumeDocument, { portfolio, styles });
   return renderToBuffer(doc);
 }

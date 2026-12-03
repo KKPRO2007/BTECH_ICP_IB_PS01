@@ -10,6 +10,9 @@ import {
   errorHandler,
 } from './middlewares/error.middleware.js';
 
+// Preview builds of the web project, e.g. gitfolio-ab12cd-kk-professionals-projects.vercel.app
+export const PREVIEW_ORIGIN = /^https:\/\/gitfolio-[a-z0-9-]+-kk-professionals-projects\.vercel\.app$/;
+
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
@@ -29,10 +32,9 @@ export function createApp() {
     cors({
       origin(origin, callback) {
         if (!origin) return callback(null, true);
-        if (
-          allowedOrigins.includes(origin) ||
-          origin.endsWith('.vercel.app')
-        ) {
+        // Only our own frontend: CLIENT_URL (comma-separated) plus this
+        // project's Vercel preview deployments - not every *.vercel.app site.
+        if (allowedOrigins.includes(origin) || PREVIEW_ORIGIN.test(origin)) {
           return callback(null, true);
         }
         return callback(new Error('Origin not allowed by CORS'));

@@ -26,7 +26,7 @@ export const env = {
     'http://localhost:5000/api/v1/auth/github/callback',
   tokenEncKey: process.env.TOKEN_ENC_KEY || DEFAULT_DEV_ENC_KEY,
   groqApiKey: process.env.GROQ_API_KEY || process.env.AI_API_KEY || '',
-  groqModel: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+  groqModel: process.env.GROQ_MODEL || 'openai/gpt-oss-120b',
   snapshotTtlHours: Number(process.env.SNAPSHOT_TTL_HOURS) || 24,
   isVercel: process.env.VERCEL === '1',
 };

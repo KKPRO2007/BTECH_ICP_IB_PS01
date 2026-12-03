@@ -25,6 +25,7 @@ import {
   EyeOff,
   Globe,
   GripVertical,
+  Sparkles,
   Loader2,
   Monitor,
   Plus,
@@ -46,17 +47,20 @@ import { PortfolioRenderer } from '@/components/templates/PortfolioRenderer';
 import { createPortfolioZip } from '@/lib/static-export';
 import { downloadDraftResume } from '@/lib/resume';
 import { ResumeReadiness } from '@/components/resume/ResumeReadiness';
+import { ReadmeImprover } from '@/components/editor/ReadmeImprover';
 
 function SortableProjectCard({
   project,
   onChange,
   onToggleVisible,
   onRemoveCustom,
+  onImproveReadme,
 }: {
   project: ProjectItem;
   onChange: (updated: ProjectItem) => void;
   onToggleVisible: () => void;
   onRemoveCustom?: () => void;
+  onImproveReadme?: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: project.id });
@@ -104,6 +108,17 @@ function SortableProjectCard({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {onImproveReadme && (
+            <button
+              type="button"
+              onClick={onImproveReadme}
+              title="Improve this README with AI"
+              aria-label={`Improve README for ${project.title}`}
+              className="rounded-lg border border-line p-1.5 text-primary hover:border-primary/60 hover:bg-primary/10"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+            </button>
+          )}
           <button
             type="button"
             onClick={onToggleVisible}
@@ -187,6 +202,7 @@ export default function EditorPage() {
     'profile'
   );
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [readmeProject, setReadmeProject] = useState<ProjectItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -246,6 +262,7 @@ export default function EditorPage() {
           sections: next.sections,
           templateId: next.templateId,
           theme: next.theme,
+          resumeLayout: next.resumeLayout,
         }),
       });
       setPortfolio(res.portfolio);
@@ -793,6 +810,11 @@ export default function EditorPage() {
                               ),
                             }))
                           }
+                          onImproveReadme={
+                            !proj.isCustom && proj.repoUrl
+                              ? () => setReadmeProject(proj)
+                              : undefined
+                          }
                           onRemoveCustom={
                             proj.isCustom
                               ? () =>
@@ -965,7 +987,7 @@ export default function EditorPage() {
                     Template
                   </label>
                   <div className="grid grid-cols-3 gap-2">
-                    {(['minimal', 'bento', 'terminal'] as TemplateKey[]).map(
+                    {(['minimal', 'bento', 'terminal', 'aurora'] as TemplateKey[]).map(
                       (tpl) => (
                         <button
                           key={tpl}
@@ -1049,6 +1071,25 @@ export default function EditorPage() {
                       <option value="mono">Monospace</option>
                     </select>
                   </div>
+                  <div>
+                    <label htmlFor="resume-layout" className="mb-1 block text-xs text-ink/70">
+                      Résumé PDF layout
+                    </label>
+                    <select
+                      id="resume-layout"
+                      value={portfolio.resumeLayout || 'classic'}
+                      onChange={(e) =>
+                        updatePortfolio((p) => ({
+                          ...p,
+                          resumeLayout: e.target.value as 'classic' | 'modern',
+                        }))
+                      }
+                      className="w-full rounded-lg border border-line bg-shell px-2.5 py-2 text-xs text-white"
+                    >
+                      <option value="classic">Classic (black &amp; white)</option>
+                      <option value="modern">Modern (accent header)</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             )}
@@ -1074,6 +1115,9 @@ export default function EditorPage() {
           </div>
         </div>
       </div>
+      {readmeProject && (
+        <ReadmeImprover project={readmeProject} onClose={() => setReadmeProject(null)} />
+      )}
     </div>
   );
 }

@@ -135,6 +135,69 @@ body {
   font-family: var(--font-jetbrains), monospace;
 }
 
+/* Portfolio templates: scroll reveal (added by useTemplateReveal) */
+.tpl-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tpl-reveal.tpl-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Aurora template: slow drifting colour field behind the content */
+.tpl-aurora {
+  position: absolute;
+  inset: -20%;
+  z-index: 0;
+  filter: blur(80px) saturate(140%);
+  opacity: 0.55;
+  background:
+    radial-gradient(40% 35% at 20% 25%, var(--aurora-a), transparent 70%),
+    radial-gradient(35% 40% at 80% 20%, var(--aurora-b), transparent 70%),
+    radial-gradient(45% 40% at 60% 80%, var(--aurora-c), transparent 70%);
+  animation: tpl-aurora-drift 22s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes tpl-aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    transform: translate3d(4%, -3%, 0) rotate(8deg) scale(1.08);
+  }
+}
+
+/* Terminal template: blinking block cursor */
+.tpl-cursor::after {
+  display: inline-block;
+  width: 0.6em;
+  margin-left: 2px;
+  background: currentColor;
+  animation: tpl-blink 1s steps(1) infinite;
+  content: '\00a0';
+}
+@keyframes tpl-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tpl-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .tpl-aurora,
+  .tpl-cursor::after {
+    animation: none;
+  }
+}
+
 .portfolio-ambient-bg {
   position: relative;
   isolation: isolate;

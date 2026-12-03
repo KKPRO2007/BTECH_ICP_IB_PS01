@@ -4,6 +4,7 @@ import type { PortfolioData, ProjectItem } from '@/types/portfolio';
 import { MinimalTemplate } from './MinimalTemplate';
 import { BentoTemplate } from './BentoTemplate';
 import { TerminalTemplate } from './TerminalTemplate';
+import { AuroraTemplate } from './AuroraTemplate';
 
 interface PortfolioRendererProps {
   portfolio: PortfolioData;
@@ -25,6 +26,10 @@ export function PortfolioRenderer({
           portfolio={portfolio}
           onProjectClick={onProjectClick}
         />
+      );
+    case 'aurora':
+      return (
+        <AuroraTemplate portfolio={portfolio} onProjectClick={onProjectClick} />
       );
     case 'minimal':
     default:

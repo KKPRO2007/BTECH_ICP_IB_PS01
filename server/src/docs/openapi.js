@@ -147,7 +147,7 @@ const schemas = {
       avatarUrl: { type: 'string' },
       projects: { type: 'array', items: ref('Project') },
       sections: { type: 'array', items: ref('Section') },
-      templateId: { type: 'string', enum: ['minimal', 'bento', 'terminal'] },
+      templateId: { type: 'string', enum: ['minimal', 'bento', 'terminal', 'aurora'] },
       theme: ref('Theme'),
       lastSyncedAt: { type: 'string', format: 'date-time', nullable: true },
       snapshot: { type: 'object', description: 'Populated GitHub snapshot (profile, languages, contributions)' },
@@ -165,8 +165,9 @@ const schemas = {
       bio: ref('EditableText'),
       projects: { type: 'array', items: ref('Project') },
       sections: { type: 'array', items: ref('Section') },
-      templateId: { type: 'string', enum: ['minimal', 'bento', 'terminal'] },
+      templateId: { type: 'string', enum: ['minimal', 'bento', 'terminal', 'aurora'] },
       theme: ref('Theme'),
+      resumeLayout: { type: 'string', enum: ['classic', 'modern'] },
     },
   },
   GenerationStep: {
@@ -399,7 +400,37 @@ const paths = {
   '/portfolios/me/resume.pdf': {
     get: op('Portfolio', 'Private draft resume PDF (no analytics recorded)', {
       ...secured,
+      parameters: [queryParam('layout', 'Override the saved layout', { type: 'string', enum: ['classic', 'modern'] })],
       responses: { 200: { description: 'application/pdf', content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } } }, ...authErrors },
+    }),
+  },
+  '/portfolios/me/projects/{projectId}/readme': {
+    post: op('Portfolio', 'AI-2: suggest an improved README for one of my GitHub projects', {
+      ...secured,
+      description:
+        'Fetches the current README (1 GitHub call), asks the AI for a better version (Zod-validated JSON, one retry) and falls back to a rule-based improver that only adds missing sections. Nothing is written to GitHub.',
+      parameters: [pathParam('projectId', 'Project id from my portfolio')],
+      responses: {
+        200: json(
+          envelope({
+            type: 'object',
+            properties: {
+              repo: { type: 'string', example: 'kkpro2007/gitfolio' },
+              original: { type: 'string' },
+              improved: { type: 'string' },
+              summary: { type: 'string' },
+              changes: { type: 'array', items: { type: 'string' } },
+              before: { type: 'object', description: '{ score 0-100, checklist[] }' },
+              after: { type: 'object', description: '{ score 0-100, checklist[] }' },
+              usedFallback: { type: 'boolean' },
+            },
+          })
+        ),
+        400: errorResponse('NOT_A_GITHUB_REPO - custom projects have no README'),
+        404: errorResponse('Portfolio or project not found'),
+        429: errorResponse('Rate limited'),
+        ...authErrors,
+      },
     }),
   },
   '/portfolios/me/analytics': {
@@ -447,8 +478,8 @@ const paths = {
     }),
   },
   '/public/portfolios/{slug}/resume.pdf': {
-    get: op('Public', 'One-page ATS resume PDF', {
-      parameters: [pathParam('slug', 'Portfolio slug', 'kkpro2007')],
+    get: op('Public', 'One-page ATS resume PDF in the layout the creator chose', {
+      parameters: [pathParam('slug', 'Portfolio slug', 'kkpro2007'), queryParam('layout', 'Override the layout', { type: 'string', enum: ['classic', 'modern'] })],
       responses: { 200: { description: 'application/pdf' }, 404: errorResponse('Not published') },
     }),
   },

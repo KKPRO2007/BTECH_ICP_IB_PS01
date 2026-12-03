@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Environments & secrets
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.local
+client/.env
+client/.env.local
+.vercel/
+server/.vercel/
+client/.vercel/
+
+# Next.js & build outputs
+client/.next/
+client/out/
+client/next-env.d.ts
+client/tsconfig.tsbuildinfo
+dist/
+build/
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Coverage & temp
+coverage/
+tmp/

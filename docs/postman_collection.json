@@ -1,0 +1,249 @@
+{
+  "info": {
+    "name": "GitFolio API v1 (PS 01)",
+    "_postman_id": "a1b2c3d4-0001-4000-8000-gitfolio0001",
+    "description": "Complete API v1 collection for GitHub -> Portfolio Generator (Auth, Generation, Preview, Portfolio CRUD, Sync, Public SSR/PDF, Analytics, Templates, Admin).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "token", "value": "" },
+    { "key": "adminToken", "value": "" },
+    { "key": "jobId", "value": "" },
+    { "key": "slug", "value": "kkpro2007" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Creator",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Test Creator\",\n  \"email\": \"creator@test.com\",\n  \"password\": \"Creator@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"kkpro@demo.com\",\n  \"password\": \"Creator@123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "GitHub OAuth Start",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/github"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Generation & Preview",
+      "item": [
+        {
+          "name": "Start Generation Job",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/generations",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"torvalds\"\n}" }
+          }
+        },
+        {
+          "name": "Stream Generation Progress (SSE)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/generations/{{jobId}}/stream"
+          }
+        },
+        {
+          "name": "Public Preview Generation (IP Rate Limited)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/preview",
+            "body": { "mode": "raw", "raw": "{\n  \"username\": \"torvalds\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Creator Portfolio & Sync",
+      "item": [
+        {
+          "name": "Get My Portfolio",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/portfolios/me"
+          }
+        },
+        {
+          "name": "Update My Portfolio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/portfolios/me",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"headline\": { \"value\": \"Full-Stack & Systems Engineer\", \"isEdited\": true },\n  \"templateId\": \"bento\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Sync Portfolio from GitHub",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/portfolios/me/sync"
+          }
+        },
+        {
+          "name": "Publish Portfolio",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/portfolios/me/publish",
+            "body": { "mode": "raw", "raw": "{\n  \"slug\": \"kkpro2007\"\n}" }
+          }
+        },
+        {
+          "name": "Unpublish Portfolio",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/portfolios/me/unpublish"
+          }
+        },
+        {
+          "name": "Get My Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/portfolios/me/analytics"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Public & Templates",
+      "item": [
+        {
+          "name": "Get Published Portfolio",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/public/portfolios/{{slug}}"
+          }
+        },
+        {
+          "name": "Download Resume PDF",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/public/portfolios/{{slug}}/resume.pdf"
+          }
+        },
+        {
+          "name": "Track Public Event",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/public/portfolios/{{slug}}/events",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PROJECT_CLICK\",\n  \"projectId\": \"101\"\n}"
+            }
+          }
+        },
+        {
+          "name": "List Templates",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/templates"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Platform Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "API Quota Series",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/quota"
+          }
+        },
+        {
+          "name": "Generation Logs",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/generations?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Admin Portfolios List",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": "{{baseUrl}}/admin/portfolios?page=1&limit=20"
+          }
+        },
+        {
+          "name": "Takedown or Restore Portfolio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/portfolios/{{portfolioId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"TAKEDOWN\",\n  \"reason\": \"Violates community guidelines\"\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

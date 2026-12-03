@@ -82,7 +82,7 @@ function LoginContent() {
         </>
       }
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <AuthField id="login-email" label="Email" error={errors.email?.message}>
           <input
             id="login-email"

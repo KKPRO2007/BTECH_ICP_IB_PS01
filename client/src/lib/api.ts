@@ -37,6 +37,36 @@ export class ApiClientError extends Error {
   }
 }
 
+/**
+ * Download a protected file (CSV, PDF). A plain <a href> cannot send the
+ * Bearer token, so fetch it as a blob and hand the browser an object URL.
+ */
+export async function apiDownload(path: string, fallbackName: string): Promise<void> {
+  const token = getToken();
+  const res = await fetch(`${getApiBaseUrl()}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    cache: 'no-store',
+  });
+  if (!res.ok) {
+    const json = await res.json().catch(() => null);
+    throw new ApiClientError(
+      res.status,
+      json?.error?.code || 'DOWNLOAD_FAILED',
+      json?.error?.message || 'Download failed.'
+    );
+  }
+  const disposition = res.headers.get('Content-Disposition') || '';
+  const name = /filename="([^"]+)"/.exec(disposition)?.[1] || fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export async function apiFetch<T>(
   path: string,
   options: RequestInit & { auth?: boolean } = {}

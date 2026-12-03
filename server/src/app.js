@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import mongoSanitize from 'express-mongo-sanitize';
 import { env } from './config/env.js';
 import apiRouter from './routes/index.js';
+import docsRouter from './docs/docs.routes.js';
 import {
   notFoundHandler,
   errorHandler,
@@ -57,6 +58,8 @@ export function createApp() {
     });
   });
 
+  // Swagger UI at /api/v1/docs, raw spec at /api/v1/openapi.json
+  app.use('/api/v1', docsRouter);
   app.use('/api/v1', apiRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);

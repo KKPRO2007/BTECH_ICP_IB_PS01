@@ -20,6 +20,7 @@ import {
 import { CSS } from '@dnd-kit/utilities';
 import {
   Check,
+  Download,
   Eye,
   EyeOff,
   Globe,
@@ -42,6 +43,7 @@ import type {
   TemplateKey,
 } from '@/types/portfolio';
 import { PortfolioRenderer } from '@/components/templates/PortfolioRenderer';
+import { createPortfolioZip } from '@/lib/static-export';
 
 function SortableProjectCard({
   project,
@@ -185,6 +187,7 @@ export default function EditorPage() {
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [savedFlag, setSavedFlag] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -392,6 +395,32 @@ export default function EditorPage() {
     }
   }
 
+  async function handleExport() {
+    if (!portfolio) return;
+    setExporting(true);
+    setError('');
+    try {
+      const archive = await createPortfolioZip(portfolio);
+      const url = URL.createObjectURL(archive);
+      const link = document.createElement('a');
+      const safeSlug =
+        portfolio.slug.replace(/[^a-z0-9-]/gi, '-').replace(/^-+|-+$/g, '') ||
+        'portfolio';
+      link.href = url;
+      link.download = `${safeSlug}-portfolio.zip`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? `Export failed: ${err.message}`
+          : 'Export failed.'
+      );
+    } finally {
+      setExporting(false);
+    }
+  }
+
   if (loading || !portfolio) {
     return (
       <div className="min-h-screen bg-shell text-ink">
@@ -444,6 +473,20 @@ export default function EditorPage() {
                 className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`}
               />
               Sync
+            </button>
+
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={exporting}
+              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-ink hover:text-white disabled:opacity-50"
+            >
+              {exporting ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              {exporting ? 'Exporting...' : 'Export ZIP'}
             </button>
 
             <div className="flex rounded-lg border border-white/10 bg-shell p-0.5">

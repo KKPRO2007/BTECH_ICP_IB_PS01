@@ -6,14 +6,9 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Eye, EyeOff, Github, Loader2 } from 'lucide-react';
-import { Navbar } from '@/components/Navbar';
-import {
-  apiFetch,
-  ApiClientError,
-  getApiBaseUrl,
-  setToken,
-} from '@/lib/api';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { AuthField, AuthShell } from '@/components/auth/AuthShell';
+import { apiFetch, ApiClientError, setToken } from '@/lib/api';
 import type { UserProfile } from '@/types/portfolio';
 
 const signupSchema = z.object({
@@ -51,13 +46,11 @@ function SignupContent() {
         }
       );
       setToken(data.accessToken);
-      if (claimedUsername) {
-        router.push(
-          `/app/generate?username=${encodeURIComponent(claimedUsername)}`
-        );
-      } else {
-        router.push('/app/generate');
-      }
+      router.push(
+        claimedUsername
+          ? `/app/generate?username=${encodeURIComponent(claimedUsername)}`
+          : '/app/generate'
+      );
     } catch (err) {
       setServerError(
         err instanceof ApiClientError ? err.message : 'Registration failed.'
@@ -66,120 +59,88 @@ function SignupContent() {
   }
 
   return (
-    <div className="min-h-screen bg-shell text-ink">
-      <Navbar />
-      <main className="mx-auto flex max-w-md flex-col justify-center px-4 py-14">
-        <div className="rounded-2xl border border-white/10 bg-surface p-7 shadow-xl">
-          <h1 className="text-2xl font-bold text-white">Create your account</h1>
-          <p className="mt-1 text-sm text-ink/65">
-            {claimedUsername
-              ? `Sign up to claim and customize @${claimedUsername}'s portfolio.`
-              : 'Generate, customize, and publish your GitHub portfolio.'}
-          </p>
+    <AuthShell
+      headline="Ship your"
+      highlight="portfolio."
+      title="Create account"
+      subtitle={
+        claimedUsername
+          ? `Sign up to claim and customise @${claimedUsername}'s portfolio.`
+          : 'Generate, customise and publish your GitHub portfolio.'
+      }
+      githubLabel="Sign up with GitHub"
+      footer={
+        <>
+          Already have an account?{' '}
+          <Link href="/login" className="font-medium text-primary hover:underline">
+            Sign in
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+        <AuthField id="signup-name" label="Full name" error={errors.name?.message}>
+          <input
+            id="signup-name"
+            type="text"
+            autoComplete="name"
+            {...register('name')}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'signup-name-error' : undefined}
+            placeholder="Your name"
+            className="input-dark"
+          />
+        </AuthField>
 
-          <a
-            href={`${getApiBaseUrl()}/auth/github`}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-shell px-4 py-2.5 text-sm font-medium text-white transition hover:border-primary"
-          >
-            <Github className="h-4 w-4" />
-            Sign up with GitHub
-          </a>
+        <AuthField id="signup-email" label="Email" error={errors.email?.message}>
+          <input
+            id="signup-email"
+            type="email"
+            autoComplete="email"
+            {...register('email')}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'signup-email-error' : undefined}
+            placeholder="you@example.com"
+            className="input-dark"
+          />
+        </AuthField>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-ink/40">
-            <span className="h-px flex-1 bg-white/10" />
-            OR EMAIL
-            <span className="h-px flex-1 bg-white/10" />
-          </div>
-
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            <div>
-              <label className="mb-1 block text-xs font-medium text-ink/80">
-                Full Name
-              </label>
-              <input
-                type="text"
-                {...register('name')}
-                placeholder="Krishna Koushik"
-                className="w-full rounded-xl border border-white/15 bg-shell px-3.5 py-2.5 text-sm text-white focus:border-primary focus:outline-none"
-              />
-              {errors.name && (
-                <p className="mt-1 text-xs text-danger">{errors.name.message}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-medium text-ink/80">
-                Email
-              </label>
-              <input
-                type="email"
-                {...register('email')}
-                placeholder="you@example.com"
-                className="w-full rounded-xl border border-white/15 bg-shell px-3.5 py-2.5 text-sm text-white focus:border-primary focus:outline-none"
-              />
-              {errors.email && (
-                <p className="mt-1 text-xs text-danger">
-                  {errors.email.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="mb-1 block text-xs font-medium text-ink/80">
-                Password
-              </label>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  {...register('password')}
-                  placeholder="Min. 6 characters"
-                  className="w-full rounded-xl border border-white/15 bg-shell px-3.5 py-2.5 pr-10 text-sm text-white focus:border-primary focus:outline-none"
-                />
-                <button
-                  type="button"
-                  aria-label="Toggle password visibility"
-                  onClick={() => setShowPassword((v) => !v)}
-                  className="absolute right-3 top-2.5 text-ink/50 hover:text-white"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-4 w-4" />
-                  ) : (
-                    <Eye className="h-4 w-4" />
-                  )}
-                </button>
-              </div>
-              {errors.password && (
-                <p className="mt-1 text-xs text-danger">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            {serverError && (
-              <div className="rounded-lg border border-danger/40 bg-danger/10 p-3 text-xs text-danger">
-                {serverError}
-              </div>
-            )}
-
+        <AuthField id="signup-password" label="Password" error={errors.password?.message}>
+          <div className="relative">
+            <input
+              id="signup-password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              {...register('password')}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'signup-password-error' : undefined}
+              placeholder="Min. 6 characters"
+              className="input-dark pr-11"
+            />
             <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-2.5 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+              type="button"
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((v) => !v)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded p-1 text-ink/50 hover:text-primary"
             >
-              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-              Create Account
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
-          </form>
+          </div>
+        </AuthField>
 
-          <p className="mt-5 text-center text-xs text-ink/60">
-            Already have an account?{' '}
-            <Link href="/login" className="text-accent hover:underline">
-              Sign in
-            </Link>
-          </p>
-        </div>
-      </main>
-    </div>
+        {serverError && (
+          <div role="alert" className="rounded-xl border border-danger/40 bg-danger/10 p-3 text-xs text-danger">
+            {serverError}
+          </div>
+        )}
+
+        <button type="submit" disabled={isSubmitting} className="btn-lime w-full">
+          {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+          Create account
+        </button>
+      </form>
+    </AuthShell>
   );
 }
 

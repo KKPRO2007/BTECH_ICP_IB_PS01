@@ -67,8 +67,8 @@ export default function TemplatesPage() {
   return (
     <div className="min-h-screen bg-shell text-ink">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold text-white">Portfolio Templates</h1>
+      <main className="w-full mx-auto max-w-[1760px] px-4 py-8 sm:px-6 lg:px-10 2xl:px-16">
+        <h1 className="headline-display text-4xl text-white sm:text-5xl">Portfolio Templates</h1>
         <p className="mt-1 text-sm text-ink/65">
           Preview and switch layouts anytime. Your bio, projects, and manual edits
           stay intact.
@@ -89,11 +89,11 @@ export default function TemplatesPage() {
                 className={`flex flex-col justify-between rounded-2xl border p-6 ${
                   isActive
                     ? 'border-accent bg-surface'
-                    : 'border-white/10 bg-surface'
+                    : 'border-line bg-surface'
                 }`}
               >
                 <div>
-                  <div className="mb-4 flex h-32 items-center justify-center rounded-xl border border-white/10 bg-shell p-4 text-center">
+                  <div className="mb-4 flex h-32 items-center justify-center rounded-xl border border-line bg-shell p-4 text-center">
                     <div>
                       <p className="font-mono text-xs uppercase text-accent">
                         {tpl.key}
@@ -113,7 +113,7 @@ export default function TemplatesPage() {
                     onClick={() =>
                       setPreviewKey((k) => (k === tpl.key ? null : tpl.key))
                     }
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/15 px-3 py-2 text-xs font-medium text-white hover:bg-white/5"
+                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-line px-3 py-2 text-xs font-medium text-white hover:bg-white/5"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     {previewKey === tpl.key ? 'Hide Preview' : 'Preview'}

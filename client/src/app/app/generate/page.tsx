@@ -128,14 +128,14 @@ function GenerateContent() {
     <div className="min-h-screen bg-shell text-ink">
       <Navbar />
       <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-        <div className="rounded-2xl border border-white/10 bg-surface p-7 shadow-xl">
+        <div className="glow-card p-7 shadow-xl">
           <div className="flex items-center gap-2 text-accent">
             <Sparkles className="h-5 w-5" />
             <span className="text-xs font-semibold uppercase tracking-wider">
               Live Pipeline
             </span>
           </div>
-          <h1 className="mt-2 text-2xl font-bold text-white">
+          <h1 className="mt-2 headline-display text-4xl text-white sm:text-5xl">
             Generate from GitHub Username
           </h1>
           <p className="mt-1 text-sm text-ink/70">
@@ -150,12 +150,12 @@ function GenerateContent() {
               onChange={(e) => setUsername(e.target.value)}
               placeholder="GitHub username (e.g. kkpro2007)"
               disabled={running}
-              className="flex-1 rounded-xl border border-white/15 bg-shell px-4 py-3 text-sm text-white focus:border-primary focus:outline-none"
+              className="flex-1 rounded-xl border border-line bg-shell px-4 py-3 text-sm text-white focus:border-primary focus:outline-none"
             />
             <button
               type="submit"
               disabled={running}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-ink hover:bg-primary/90 disabled:opacity-60"
             >
               {running && <Loader2 className="h-4 w-4 animate-spin" />}
               {running ? 'Generating...' : 'Run Pipeline'}
@@ -167,7 +167,7 @@ function GenerateContent() {
             {steps.map((s) => (
               <li
                 key={s.step}
-                className="flex items-center justify-between rounded-xl border border-white/10 bg-shell px-4 py-3"
+                className="flex items-center justify-between rounded-xl border border-line bg-shell px-4 py-3"
               >
                 <div className="flex items-center gap-3">
                   {s.status === 'done' && (

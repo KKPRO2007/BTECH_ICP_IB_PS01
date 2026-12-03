@@ -62,13 +62,13 @@ export default function PreviewPage() {
           <div className="mt-6 flex justify-center gap-3">
             <Link
               href="/"
-              className="rounded-lg border border-white/15 px-4 py-2 text-sm text-white hover:bg-white/5"
+              className="rounded-lg border border-line px-4 py-2 text-sm text-white hover:bg-white/5"
             >
               Try Another Username
             </Link>
             <Link
               href={`/signup?username=${encodeURIComponent(username)}`}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink"
             >
               Sign Up
             </Link>
@@ -82,7 +82,7 @@ export default function PreviewPage() {
     <div>
       {/* Sticky Claim Banner */}
       <div className="sticky top-0 z-50 border-b border-primary/40 bg-shell/95 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+        <div className="w-full mx-auto flex max-w-[1760px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs sm:text-sm">
             <Sparkles className="h-4 w-4 text-accent" />
             <span className="text-white">
@@ -92,13 +92,13 @@ export default function PreviewPage() {
           <div className="flex items-center gap-2">
             <Link
               href="/"
-              className="rounded-lg border border-white/15 px-3 py-1.5 text-xs text-ink hover:bg-white/5"
+              className="rounded-lg border border-line px-3 py-1.5 text-xs text-ink hover:bg-white/5"
             >
               Back
             </Link>
             <Link
               href={`/signup?username=${encodeURIComponent(portfolio.githubUsername)}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-ink hover:bg-primary/90 sm:text-sm"
             >
               Claim this portfolio
               <ArrowRight className="h-3.5 w-3.5" />

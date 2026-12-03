@@ -70,7 +70,7 @@ function SortableProjectCard({
     <div
       ref={setNodeRef}
       style={style}
-      className="rounded-xl border border-white/10 bg-shell p-3.5"
+      className="rounded-xl border border-line bg-shell p-3.5"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -108,7 +108,7 @@ function SortableProjectCard({
             type="button"
             onClick={onToggleVisible}
             title={project.visible ? 'Hide from portfolio' : 'Show in portfolio'}
-            className="rounded-lg border border-white/10 p-1.5 text-ink/70 hover:text-white"
+            className="rounded-lg border border-line p-1.5 text-ink/70 hover:text-white"
           >
             {project.visible ? (
               <Eye className="h-3.5 w-3.5 text-accent" />
@@ -120,7 +120,7 @@ function SortableProjectCard({
             <button
               type="button"
               onClick={onRemoveCustom}
-              className="rounded-lg border border-white/10 p-1.5 text-danger hover:bg-danger/10"
+              className="rounded-lg border border-line p-1.5 text-danger hover:bg-danger/10"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
@@ -139,7 +139,7 @@ function SortableProjectCard({
             })
           }
           placeholder="Project description (max 220 chars recommended)"
-          className="w-full rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-xs text-white focus:border-primary focus:outline-none"
+          className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-white focus:border-primary focus:outline-none"
         />
         <div className="grid gap-2 sm:grid-cols-2">
           <input
@@ -147,7 +147,7 @@ function SortableProjectCard({
             value={project.liveUrl || ''}
             onChange={(e) => onChange({ ...project, liveUrl: e.target.value })}
             placeholder="Live demo URL (https://...)"
-            className="rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-xs text-white focus:border-primary focus:outline-none"
+            className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-white focus:border-primary focus:outline-none"
           />
           <input
             type="text"
@@ -163,7 +163,7 @@ function SortableProjectCard({
               })
             }
             placeholder="Tags (comma-separated)"
-            className="rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-xs text-white focus:border-primary focus:outline-none"
+            className="rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-white focus:border-primary focus:outline-none"
           />
         </div>
       </div>
@@ -452,7 +452,7 @@ export default function EditorPage() {
       <Navbar />
 
       {/* Top Toolbar */}
-      <div className="border-b border-white/10 bg-surface px-4 py-2.5 sm:px-6">
+      <div className="border-b border-line bg-surface px-4 py-2.5 sm:px-6">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <h1 className="text-sm font-bold text-white">Portfolio Editor</h1>
@@ -473,7 +473,7 @@ export default function EditorPage() {
               type="button"
               onClick={handleUndo}
               disabled={!previousState}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-ink hover:text-white disabled:opacity-40"
+              className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs text-ink hover:text-white disabled:opacity-40"
             >
               <Undo2 className="h-3.5 w-3.5" /> Undo
             </button>
@@ -482,7 +482,7 @@ export default function EditorPage() {
               type="button"
               onClick={handleSync}
               disabled={syncing}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-ink hover:text-white"
+              className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs text-ink hover:text-white"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`}
@@ -494,7 +494,7 @@ export default function EditorPage() {
               type="button"
               onClick={handleExport}
               disabled={exporting}
-              className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2.5 py-1.5 text-xs text-ink hover:text-white disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg border border-line px-2.5 py-1.5 text-xs text-ink hover:text-white disabled:opacity-50"
             >
               {exporting ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -509,7 +509,7 @@ export default function EditorPage() {
               onClick={handleResumeDownload}
               disabled={downloadingResume || saving}
               title="Download an ATS-friendly PDF from your current saved portfolio"
-              className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-ink hover:opacity-90 disabled:opacity-50"
             >
               {downloadingResume ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -519,13 +519,13 @@ export default function EditorPage() {
               {downloadingResume ? 'Creating PDF...' : 'Download Resume'}
             </button>
 
-            <div className="flex rounded-lg border border-white/10 bg-shell p-0.5">
+            <div className="flex rounded-lg border border-line bg-shell p-0.5">
               <button
                 type="button"
                 aria-label="Desktop preview"
                 onClick={() => setDevice('desktop')}
                 className={`rounded p-1 ${
-                  device === 'desktop' ? 'bg-primary text-white' : 'text-ink/60'
+                  device === 'desktop' ? 'bg-primary text-primary-ink' : 'text-ink/60'
                 }`}
               >
                 <Monitor className="h-3.5 w-3.5" />
@@ -535,7 +535,7 @@ export default function EditorPage() {
                 aria-label="Mobile preview"
                 onClick={() => setDevice('mobile')}
                 className={`rounded p-1 ${
-                  device === 'mobile' ? 'bg-primary text-white' : 'text-ink/60'
+                  device === 'mobile' ? 'bg-primary text-primary-ink' : 'text-ink/60'
                 }`}
               >
                 <Smartphone className="h-3.5 w-3.5" />
@@ -548,7 +548,7 @@ export default function EditorPage() {
               disabled={publishing}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold ${
                 portfolio.status === 'PUBLISHED'
-                  ? 'border border-white/15 bg-shell text-white'
+                  ? 'border border-line bg-shell text-white'
                   : 'bg-accent text-black'
               }`}
             >
@@ -560,7 +560,7 @@ export default function EditorPage() {
               <Link
                 href={`/u/${portfolio.slug}`}
                 target="_blank"
-                className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink"
               >
                 Live <ExternalLink className="h-3 w-3" />
               </Link>
@@ -581,7 +581,7 @@ export default function EditorPage() {
                     key={s}
                     type="button"
                     onClick={() => setSlugInput(s)}
-                    className="rounded bg-white/10 px-2 py-0.5 text-white underline"
+                    className="rounded bg-line px-2 py-0.5 text-white underline"
                   >
                     {s}
                   </button>
@@ -599,7 +599,7 @@ export default function EditorPage() {
       <div className="mx-auto grid max-w-[1440px] gap-6 px-4 py-6 lg:grid-cols-12">
         {/* Left Panels */}
         <div className="space-y-4 lg:col-span-5">
-          <div className="grid grid-cols-4 gap-1 rounded-xl border border-white/10 bg-surface p-1 text-xs">
+          <div className="grid grid-cols-4 gap-1 rounded-xl border border-line bg-surface p-1 text-xs">
             {(
               [
                 ['profile', 'Profile'],
@@ -614,7 +614,7 @@ export default function EditorPage() {
                 onClick={() => setTab(key)}
                 className={`rounded-lg py-2 font-medium transition ${
                   tab === key
-                    ? 'bg-primary text-white'
+                    ? 'bg-primary text-primary-ink'
                     : 'text-ink/70 hover:text-white'
                 }`}
               >
@@ -623,7 +623,7 @@ export default function EditorPage() {
             ))}
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-surface p-5">
+          <div className="glow-card p-5">
             {tab === 'profile' && (
               <div className="space-y-4">
                 <div>
@@ -639,7 +639,7 @@ export default function EditorPage() {
                         displayName: e.target.value,
                       }))
                     }
-                    className="w-full rounded-lg border border-white/10 bg-shell px-3 py-2 text-sm text-white"
+                    className="w-full rounded-lg border border-line bg-shell px-3 py-2 text-sm text-white"
                   />
                 </div>
                 <div>
@@ -660,7 +660,7 @@ export default function EditorPage() {
                         headline: { value: e.target.value, isEdited: true },
                       }))
                     }
-                    className="w-full rounded-lg border border-white/10 bg-shell px-3 py-2 text-sm text-white"
+                    className="w-full rounded-lg border border-line bg-shell px-3 py-2 text-sm text-white"
                   />
                 </div>
                 <div>
@@ -681,7 +681,7 @@ export default function EditorPage() {
                         bio: { value: e.target.value, isEdited: true },
                       }))
                     }
-                    className="w-full rounded-lg border border-white/10 bg-shell px-3 py-2 text-sm text-white"
+                    className="w-full rounded-lg border border-line bg-shell px-3 py-2 text-sm text-white"
                   />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
@@ -698,7 +698,7 @@ export default function EditorPage() {
                           location: e.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-white/10 bg-shell px-3 py-2 text-sm text-white"
+                      className="w-full rounded-lg border border-line bg-shell px-3 py-2 text-sm text-white"
                     />
                   </div>
                   <div>
@@ -714,7 +714,7 @@ export default function EditorPage() {
                           contactEmail: e.target.value,
                         }))
                       }
-                      className="w-full rounded-lg border border-white/10 bg-shell px-3 py-2 text-sm text-white"
+                      className="w-full rounded-lg border border-line bg-shell px-3 py-2 text-sm text-white"
                     />
                   </div>
                 </div>
@@ -725,7 +725,7 @@ export default function EditorPage() {
               <div className="space-y-4">
                 <form
                   onSubmit={handleAddCustomProject}
-                  className="space-y-2 rounded-xl border border-dashed border-white/15 bg-shell p-3.5"
+                  className="space-y-2 rounded-xl border border-dashed border-line bg-shell p-3.5"
                 >
                   <p className="text-xs font-semibold text-white">
                     Add Custom Non-GitHub Project
@@ -735,14 +735,14 @@ export default function EditorPage() {
                     value={customTitle}
                     onChange={(e) => setCustomTitle(e.target.value)}
                     placeholder="Project title"
-                    className="w-full rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-white"
                   />
                   <input
                     type="text"
                     value={customDesc}
                     onChange={(e) => setCustomDesc(e.target.value)}
                     placeholder="Short description"
-                    className="w-full rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-xs text-white"
+                    className="w-full rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-white"
                   />
                   <div className="flex gap-2">
                     <input
@@ -750,11 +750,11 @@ export default function EditorPage() {
                       value={customRepo}
                       onChange={(e) => setCustomRepo(e.target.value)}
                       placeholder="Optional URL (https://...)"
-                      className="flex-1 rounded-lg border border-white/10 bg-surface px-2.5 py-1.5 text-xs text-white"
+                      className="flex-1 rounded-lg border border-line bg-surface px-2.5 py-1.5 text-xs text-white"
                     />
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+                      className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add
                     </button>
@@ -820,7 +820,7 @@ export default function EditorPage() {
                       key={st}
                       type="button"
                       onClick={() => addSectionItem(st)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-shell px-2.5 py-1 text-xs text-white hover:border-primary"
+                      className="inline-flex items-center gap-1 rounded-lg border border-line bg-shell px-2.5 py-1 text-xs text-white hover:border-primary"
                     >
                       <Plus className="h-3 w-3" /> {st}
                     </button>
@@ -838,7 +838,7 @@ export default function EditorPage() {
                         {sec.items.map((item) => (
                           <div
                             key={item.id}
-                            className="space-y-2 rounded-xl border border-white/10 bg-shell p-3"
+                            className="space-y-2 rounded-xl border border-line bg-shell p-3"
                           >
                             <div className="flex items-center gap-2">
                               <input
@@ -956,7 +956,7 @@ export default function EditorPage() {
                     value={slugInput}
                     onChange={(e) => setSlugInput(e.target.value.toLowerCase())}
                     placeholder="your-slug"
-                    className="w-full rounded-lg border border-white/10 bg-shell px-3 py-2 font-mono text-sm text-white"
+                    className="w-full rounded-lg border border-line bg-shell px-3 py-2 font-mono text-sm text-white"
                   />
                 </div>
 
@@ -976,7 +976,7 @@ export default function EditorPage() {
                           className={`rounded-lg border py-2 text-xs font-semibold capitalize ${
                             portfolio.templateId === tpl
                               ? 'border-accent bg-accent/15 text-accent'
-                              : 'border-white/10 bg-shell text-ink'
+                              : 'border-line bg-shell text-ink'
                           }`}
                         >
                           {tpl}
@@ -1000,7 +1000,7 @@ export default function EditorPage() {
                           theme: { ...p.theme, accent: e.target.value },
                         }))
                       }
-                      className="h-10 w-full cursor-pointer rounded border border-white/15 bg-shell"
+                      className="h-10 w-full cursor-pointer rounded border border-line bg-shell"
                     />
                   </div>
                   <div>
@@ -1018,7 +1018,7 @@ export default function EditorPage() {
                           },
                         }))
                       }
-                      className="w-full rounded-lg border border-white/10 bg-shell px-2.5 py-2 text-xs text-white"
+                      className="w-full rounded-lg border border-line bg-shell px-2.5 py-2 text-xs text-white"
                     >
                       <option value="dark">Dark</option>
                       <option value="light">Light</option>
@@ -1042,7 +1042,7 @@ export default function EditorPage() {
                           },
                         }))
                       }
-                      className="w-full rounded-lg border border-white/10 bg-shell px-2.5 py-2 text-xs text-white"
+                      className="w-full rounded-lg border border-line bg-shell px-2.5 py-2 text-xs text-white"
                     >
                       <option value="modern">Modern Sans</option>
                       <option value="editorial">Editorial Serif</option>
@@ -1057,14 +1057,14 @@ export default function EditorPage() {
 
         {/* Right Live Preview Frame */}
         <div className="lg:col-span-7">
-          <div className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 bg-surface px-4 py-2 text-xs text-ink/60">
+          <div className="overflow-hidden rounded-2xl border border-line bg-black shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2 text-xs text-ink/60">
               <span>Live Preview ({portfolio.templateId})</span>
               <span className="font-mono">/u/{portfolio.slug}</span>
             </div>
             <div className="flex justify-center overflow-y-auto bg-zinc-950 p-3 sm:p-4">
               <div
-                className={`max-h-[760px] overflow-y-auto rounded-xl border border-white/10 transition-all ${
+                className={`max-h-[760px] overflow-y-auto rounded-xl border border-line transition-all ${
                   device === 'mobile' ? 'w-[375px]' : 'w-full'
                 }`}
               >

@@ -20,6 +20,7 @@ import {
   publishMyPortfolio,
   unpublishMyPortfolio,
 } from '../controllers/portfolio.controller.js';
+import { suggestReadme } from '../controllers/readme.controller.js';
 import {
   getMyAnalytics,
   downloadMyAnalyticsCsv,
@@ -124,6 +125,14 @@ router.post(
   requireAuth,
   requireRole('CREATOR', 'ADMIN'),
   unpublishMyPortfolio
+);
+// AI-2: suggest an improved README for one of my projects
+router.post(
+  '/portfolios/me/projects/:projectId/readme',
+  requireAuth,
+  requireRole('CREATOR', 'ADMIN'),
+  generationLimiter,
+  suggestReadme
 );
 router.get(
   '/portfolios/me/analytics',

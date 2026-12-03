@@ -402,6 +402,35 @@ const paths = {
       responses: { 200: { description: 'application/pdf', content: { 'application/pdf': { schema: { type: 'string', format: 'binary' } } } }, ...authErrors },
     }),
   },
+  '/portfolios/me/projects/{projectId}/readme': {
+    post: op('Portfolio', 'AI-2: suggest an improved README for one of my GitHub projects', {
+      ...secured,
+      description:
+        'Fetches the current README (1 GitHub call), asks the AI for a better version (Zod-validated JSON, one retry) and falls back to a rule-based improver that only adds missing sections. Nothing is written to GitHub.',
+      parameters: [pathParam('projectId', 'Project id from my portfolio')],
+      responses: {
+        200: json(
+          envelope({
+            type: 'object',
+            properties: {
+              repo: { type: 'string', example: 'kkpro2007/gitfolio' },
+              original: { type: 'string' },
+              improved: { type: 'string' },
+              summary: { type: 'string' },
+              changes: { type: 'array', items: { type: 'string' } },
+              before: { type: 'object', description: '{ score 0-100, checklist[] }' },
+              after: { type: 'object', description: '{ score 0-100, checklist[] }' },
+              usedFallback: { type: 'boolean' },
+            },
+          })
+        ),
+        400: errorResponse('NOT_A_GITHUB_REPO - custom projects have no README'),
+        404: errorResponse('Portfolio or project not found'),
+        429: errorResponse('Rate limited'),
+        ...authErrors,
+      },
+    }),
+  },
   '/portfolios/me/analytics': {
     get: op('Analytics', 'My views, unique visitors, downloads, clicks and referrers', {
       ...secured,

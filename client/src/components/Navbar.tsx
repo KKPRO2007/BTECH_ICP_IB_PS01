@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiFetch, clearToken, getToken } from '@/lib/api';
+import { NotificationBell } from '@/components/NotificationBell';
 import type { UserProfile } from '@/types/portfolio';
 
 export function Navbar() {
@@ -105,6 +106,7 @@ export function Navbar() {
         <div className="hidden items-center gap-3 md:flex">
           {user ? (
             <>
+              <NotificationBell />
               <span className="text-xs text-ink/60">{user.email}</span>
               <button
                 type="button"

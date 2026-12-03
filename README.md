@@ -7,7 +7,7 @@
 
 **🌐 Live:** https://gitfolio-web.vercel.app  **⚙️ API:** https://gitfolio-api.vercel.app/api/v1
 
-![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![Express](https://img.shields.io/badge/Express-4-000?logo=express) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-r3f-000?logo=threedotjs) ![Tests](https://img.shields.io/badge/tests-56%20passing-C6FF3D)
+![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![Express](https://img.shields.io/badge/Express-4-000?logo=express) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-r3f-000?logo=threedotjs) ![Tests](https://img.shields.io/badge/tests-70%20passing-C6FF3D)
 
 > Generated portfolios carry the footer note *"Generated from public GitHub data."*
 
@@ -51,13 +51,13 @@
 | ✅ | GEN-3/4 | Documented scoring picks top 6 repos; Groq AI copy validated by Zod with retry + fallback |
 | ✅ | CACHE-1/2 | MongoDB TTL snapshots (**0 GitHub calls on repeat**), ETag `If-None-Match`, quota tracking |
 | ✅ | ED-1/2 | Split editor, live mobile/desktop preview, drag-reorder, custom projects, extra sections, autosave + undo |
-| ✅ | TPL-1/2 | 3 distinct templates — **Minimal · Bento · Terminal** — with accent, light/dark and font controls |
+| ✅ | TPL-1/2 | 4 distinct templates — **Editorial · Bento · Terminal (interactive shell) · Aurora (glass + 3D tilt)** — generated cover art per project, accent, light/dark and font controls |
 | ✅ | PUB-1/2 | `/u/:slug` publish (404 when unpublished), slug suggestions on 409, SEO meta, OG image, `sitemap.xml` |
-| ✅ | PDF-1 | One-page single-column ATS resume with clickable links |
+| ✅ | PDF-1 | One-page single-column ATS resume with clickable links, **Classic** or **Modern** layout |
 | ✅ | SYNC-1 | `isEdited`-safe merge, 10-min cooldown (429), atomic lock (409) with stale-lock recovery |
 | ✅ | AN-1 · ADM-1 · PRE-1 | Deduped analytics, admin KPIs + quota chart + takedown, IP-limited visitor preview |
 | ✅ | EXP-1 *(bonus)* | Download the portfolio as a standalone HTML ZIP |
-| ⬜ | AI-2 *(bonus)* | "Improve my README" diff — not done yet |
+| ✅ | AI-2 *(bonus)* | "Improve my README": AI rewrite with before/after score and git-style diff |
 
 ## Architecture
 
@@ -120,4 +120,4 @@ Interactive Swagger UI: **https://gitfolio-api.vercel.app/api/v1/docs** (raw spe
 
 - Without `GITHUB_APP_TOKEN` the API falls back to GitHub's 60 requests/hour and the contribution heatmap shows a placeholder.
 - On Vercel serverless, generation runs inside the request; progress is persisted to MongoDB so the SSE stream replays it.
-- AI-2 "Improve my README" is not implemented.
+- GitHub sign-in needs GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET from a GitHub OAuth app; without them the button returns 501 and email login is used.

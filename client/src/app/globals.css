@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #0b0d12;
+  color: #e6e8ee;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-pair-modern {
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+.font-pair-editorial h1,
+.font-pair-editorial h2,
+.font-pair-editorial h3 {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+.font-pair-mono,
+.font-pair-mono * {
+  font-family: var(--font-jetbrains), monospace;
+}

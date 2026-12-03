@@ -1,39 +1,40 @@
-import { PrismaClient } from '@prisma/client';
-import { PrismaNeon } from '@prisma/adapter-neon';
-import { neonConfig } from '@neondatabase/serverless';
-import ws from 'ws';
+import mongoose from 'mongoose';
 import { env } from './env.js';
 
-// Route Neon traffic over WebSocket port 443 so it works behind port-5432 firewalls and on Vercel
-neonConfig.webSocketConstructor = ws;
+mongoose.set('strictQuery', true);
 
-const globalForPrisma = globalThis;
+// Vercel reuses a warm function instance between requests, so the connection
+// promise is cached on globalThis instead of reconnecting on every request.
+const cache = globalThis.__gitfolioMongo || { conn: null, promise: null };
+globalThis.__gitfolioMongo = cache;
 
-function createPrismaClient() {
-  const connectionString = env.databaseUrl;
-  if (connectionString && connectionString.includes('neon.tech')) {
-    const adapter = new PrismaNeon({ connectionString });
-    return new PrismaClient({
-      adapter,
-      log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
-    });
+export async function connectDB(uri = env.mongoUri) {
+  if (cache.conn && mongoose.connection.readyState === 1) {
+    return cache.conn;
   }
-  return new PrismaClient({
-    log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
-  });
-}
-
-export const prisma = globalForPrisma.__gitfolioPrisma || createPrismaClient();
-
-if (process.env.NODE_ENV !== 'production') {
-  globalForPrisma.__gitfolioPrisma = prisma;
-}
-
-export async function connectDB() {
-  await prisma.$connect();
-  return prisma;
+  if (!uri) {
+    throw new Error('MONGO_URI is not set. Copy server/.env.example to server/.env and fill it in.');
+  }
+  if (!cache.promise) {
+    cache.promise = mongoose
+      .connect(uri, {
+        serverSelectionTimeoutMS: 10000,
+        maxPoolSize: env.isVercel ? 5 : 10,
+      })
+      .then((m) => {
+        cache.conn = m;
+        return m;
+      })
+      .catch((err) => {
+        cache.promise = null;
+        throw err;
+      });
+  }
+  return cache.promise;
 }
 
 export async function disconnectDB() {
-  await prisma.$disconnect();
+  await mongoose.disconnect();
+  cache.conn = null;
+  cache.promise = null;
 }

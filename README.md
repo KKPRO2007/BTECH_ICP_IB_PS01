@@ -7,7 +7,7 @@
 
 **🌐 Live:** https://gitfolio-web.vercel.app  **⚙️ API:** https://gitfolio-api.vercel.app/api/v1
 
-![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![Express](https://img.shields.io/badge/Express-4-000?logo=express) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-r3f-000?logo=threedotjs) ![Tests](https://img.shields.io/badge/tests-28%20passing-C6FF3D)
+![Next.js](https://img.shields.io/badge/Next.js-15-000?logo=nextdotjs) ![Express](https://img.shields.io/badge/Express-4-000?logo=express) ![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white) ![Three.js](https://img.shields.io/badge/Three.js-r3f-000?logo=threedotjs) ![Tests](https://img.shields.io/badge/tests-56%20passing-C6FF3D)
 
 > Generated portfolios carry the footer note *"Generated from public GitHub data."*
 
@@ -18,9 +18,9 @@
 | Name | Roll No. | GitHub | Owns |
 | :--- | :--- | :--- | :--- |
 | Mallavarapu Krishna Koushik Reddy *(Lead)* | 12515990021 | [@KKPRO2007](https://github.com/KKPRO2007) | Frontend, 3D UI & design system, templates, editor, SEO/OG, deployment |
-| Yashi Upadhyay | _TBD_ | [@yashi022006](https://github.com/yashi022006) | MongoDB schemas & TTL indexes, data layer, sync lock, seed, DB tests |
-| Aditya Kumar Singh | _TBD_ | [@adigogetit](https://github.com/adigogetit) | Scoring, README cleaning, AI prompts + Zod fallbacks, resume PDF |
-| Agrim Gupta | _TBD_ | [@agrimguptaa](https://github.com/agrimguptaa) | Admin console, analytics, rate limits, API docs & tests |
+| Yashi Upadhyay | 2415001842 | [@yashi022006](https://github.com/yashi022006) | MongoDB schemas & TTL indexes, data layer, sync lock, seed, DB tests |
+| Aditya Kumar Singh | 2415000112 | [@adigogetit](https://github.com/adigogetit) | Scoring, README cleaning, AI prompts + Zod fallbacks, resume PDF |
+| Agrim Gupta | 2415000127 | [@agrimguptaa](https://github.com/agrimguptaa) | Admin console, notifications, analytics, Swagger docs, API integration tests |
 
 ## Live Links
 
@@ -28,7 +28,6 @@
 | :--- | :--- |
 | 🌐 **App** | https://gitfolio-web.vercel.app |
 | ⚙️ **API** | https://gitfolio-api.vercel.app/api/v1 |
-| 🎥 **Demo video** | _add link_ |
 | 👤 **Sample portfolios** | [/u/kkpro2007](https://gitfolio-web.vercel.app/u/kkpro2007) · [/u/adigogetit](https://gitfolio-web.vercel.app/u/adigogetit) · [/u/agrimguptaa](https://gitfolio-web.vercel.app/u/agrimguptaa) · [/u/yashi022006](https://gitfolio-web.vercel.app/u/yashi022006) |
 
 ## Test Credentials
@@ -115,7 +114,7 @@ cd ../server && npm test
 
 ## API Docs
 
-Import [`docs/postman_collection.json`](docs/postman_collection.json) into Postman. Endpoint list and envelopes: [`SPEC.md`](SPEC.md). Prompts used: [`PROMPTS.md`](PROMPTS.md).
+Interactive Swagger UI: **https://gitfolio-api.vercel.app/api/v1/docs** (raw spec: `/api/v1/openapi.json`). Postman: [`docs/postman_collection.json`](docs/postman_collection.json). Endpoint list and envelopes: [`SPEC.md`](SPEC.md). Prompts used: [`PROMPTS.md`](PROMPTS.md).
 
 ## Known Limitations
 

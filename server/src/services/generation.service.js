@@ -242,6 +242,9 @@ export async function createGenerationJob({ userId, username, userToken = '' }) 
   // Atomic claim: flip the portfolio to GENERATING only if it is not already.
   // Two parallel requests cannot both pass, unlike a read-then-write check.
   const existingPortfolio = await Portfolio.findOne({ ownerId: userId }).select('_id').lean();
+  // findOneAndUpdate returns the document *before* the update, so we learn the
+  // status it had before GENERATING - needed to keep a published site live.
+  let previousStatus = null;
   if (existingPortfolio) {
     const claimed = await Portfolio.findOneAndUpdate(
       { _id: existingPortfolio._id, status: { $ne: 'GENERATING' } },
@@ -254,6 +257,7 @@ export async function createGenerationJob({ userId, username, userToken = '' }) 
         'A portfolio generation is already running for your account.'
       );
     }
+    previousStatus = claimed.status;
   }
 
   const job = await Generation.create({
@@ -271,6 +275,7 @@ export async function createGenerationJob({ userId, username, userToken = '' }) 
       userId,
       username: normalized,
       userToken,
+      previousStatus,
     });
 
   // On Vercel serverless, complete before returning so SSE stream reads persisted steps immediately.
@@ -288,7 +293,9 @@ export async function executeGenerationJob({
   userId,
   username,
   userToken = '',
+  previousStatus = null,
 }) {
+  const wasPublished = previousStatus === 'PUBLISHED';
   const stepsState = createInitialSteps();
   let aiTokens = 0;
 
@@ -407,8 +414,8 @@ export async function executeGenerationJob({
           existingPortfolio._id,
           {
             githubUsername: username,
-            status:
-              existingPortfolio.status === 'PUBLISHED' ? 'PUBLISHED' : 'READY',
+            // Regenerating must not take a live portfolio offline
+            status: wasPublished ? 'PUBLISHED' : 'READY',
             failureReason: '',
             aiPendingRetry,
             headline: existingPortfolio.headline?.isEdited
@@ -513,7 +520,8 @@ export async function executeGenerationJob({
 
     await Portfolio.updateMany(
       { ownerId: userId, status: 'GENERATING' },
-      { $set: { status: 'FAILED', failureReason: errorMessage } }
+      // A failed regeneration keeps a published site live; only drafts become FAILED
+      { $set: { status: wasPublished ? 'PUBLISHED' : 'FAILED', failureReason: errorMessage } }
     ).catch(() => {});
 
     jobBus.emitJobEvent(jobId, 'error', {

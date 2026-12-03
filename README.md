@@ -10,7 +10,7 @@ Type a GitHub username. Get a live, customizable developer portfolio website and
 
 | Name | Roll No. | GitHub | Primary Responsibility | Branch |
 | :--- | :--- | :--- | :--- | :--- |
-| Krishna Koushik | `[Update Roll No.]` | `@KKPRO2007` | Full Frontend UI, Templates, Editor, SEO/OG, Charts | `feature/frontend-ui` |
+| Mallavarapu Krishna Koushik Reddy | `[12515990021]` | `@KKPRO2007` | Full Frontend UI, Templates, Editor, SEO/OG, Charts | `feature/frontend-ui` |
 | Aditya Singh | `[Update Roll No.]` | `@adigogetit` | Backend 50%: GitHub Service (ETag/GraphQL/Quota), Scoring, Groq AI, SSE Generation | `feature/backend-github-ai` |
 | Agrim Gupta | `[Update Roll No.]` | `@agrimguptaa` | Backend 50%: Auth/JWT/OAuth, Sync Merge, ATS Resume PDF, Analytics, Admin, Security | `feature/backend-auth-sync-pdf` |
 | Yashi Upadhyay | `[Update Roll No.]` | `@yashi022006` | Database Design (MongoDB Schemas, TTL Indexes), Seed Script, Data Validation | `feature/database-models` |
@@ -18,8 +18,8 @@ Type a GitHub username. Get a live, customizable developer portfolio website and
 ---
 
 ## Live Links
-- **Frontend**: `http://localhost:3000` *(update with Vercel URL after deployment)*
-- **Backend API**: `http://localhost:5000/api/v1` *(update with Render/Railway URL after deployment)*
+- **Frontend**: `https://gitfolio-web.vercel.app`
+- **Backend API**: `https://gitfolio-api.vercel.app/api/v1`
 - **Demo Video**: `https://...` *(3–5 min end-to-end walkthrough + cache proof)*
 
 ---

@@ -107,7 +107,7 @@ export default function LandingPage() {
             </div>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-primary/90"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-3.5 text-sm font-semibold text-primary-ink transition hover:bg-primary/90"
             >
               Generate Preview
               <ArrowRight className="h-4 w-4" />

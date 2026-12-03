@@ -4,13 +4,65 @@
 
 :root {
   color-scheme: dark;
+  --lime: #c6ff3d;
 }
 
 body {
-  background-color: #0b0d12;
-  color: #e6e8ee;
+  background-color: #050605;
+  color: #ecefe4;
   font-family: var(--font-inter), system-ui, sans-serif;
   overflow-x: hidden;
+}
+
+/* Visible keyboard focus everywhere in the app shell (WCAG 2.4.7) */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 2px;
+}
+
+@layer components {
+  /* Big condensed uppercase headline, e.g. "GENERATE PORTFOLIOS" */
+  .headline-display {
+    font-family: var(--font-anton), Impact, sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.92;
+  }
+
+  /* Card with a faint lime edge that lights up on hover */
+  .glow-card {
+    @apply rounded-2xl border border-line bg-surface/80 backdrop-blur-sm transition duration-300;
+  }
+  .glow-card:hover {
+    @apply border-primary/50 shadow-glow-sm;
+  }
+
+  .btn-lime {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-ink transition hover:bg-accent-soft hover:shadow-glow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-5 py-3 text-sm font-medium text-ink transition hover:border-primary/60 hover:text-white;
+  }
+
+  .input-dark {
+    @apply w-full rounded-xl border border-line bg-surface-2 px-4 py-3 text-sm text-white placeholder:text-ink/40 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30;
+  }
+
+  /* Faint lime grid used behind hero sections */
+  .grid-backdrop {
+    background-image: theme('backgroundImage.grid-lines');
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-marquee,
+  .animate-pulse-glow {
+    animation: none !important;
+  }
 }
 
 .font-pair-modern {

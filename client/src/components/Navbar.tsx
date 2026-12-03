@@ -57,7 +57,7 @@ export function Navbar() {
           href="/"
           className="flex items-center gap-2 text-base font-semibold tracking-tight text-white"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-ink">
             <TerminalSquare className="h-4 w-4" />
           </span>
           <span>GitFolio</span>
@@ -78,7 +78,7 @@ export function Navbar() {
                   href={item.href}
                   className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition ${
                     active
-                      ? 'bg-primary text-white'
+                      ? 'bg-primary text-primary-ink'
                       : 'text-ink/75 hover:bg-surface hover:text-white'
                   }`}
                 >
@@ -92,7 +92,7 @@ export function Navbar() {
               href="/admin"
               className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm transition ${
                 pathname === '/admin'
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-primary-ink'
                   : 'text-accent hover:bg-surface'
               }`}
             >
@@ -125,7 +125,7 @@ export function Navbar() {
               </Link>
               <Link
                 href="/signup"
-                className="rounded-lg bg-primary px-3.5 py-1.5 text-sm font-medium text-white hover:bg-primary/90"
+                className="rounded-lg bg-primary px-3.5 py-1.5 text-sm font-medium text-primary-ink hover:bg-primary/90"
               >
                 Get Started
               </Link>
@@ -188,7 +188,7 @@ export function Navbar() {
                 <Link
                   href="/signup"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white"
+                  className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-ink"
                 >
                   Sign Up
                 </Link>

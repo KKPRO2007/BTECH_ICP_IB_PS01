@@ -509,7 +509,7 @@ export default function EditorPage() {
               onClick={handleResumeDownload}
               disabled={downloadingResume || saving}
               title="Download an ATS-friendly PDF from your current saved portfolio"
-              className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-ink hover:opacity-90 disabled:opacity-50"
             >
               {downloadingResume ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -525,7 +525,7 @@ export default function EditorPage() {
                 aria-label="Desktop preview"
                 onClick={() => setDevice('desktop')}
                 className={`rounded p-1 ${
-                  device === 'desktop' ? 'bg-primary text-white' : 'text-ink/60'
+                  device === 'desktop' ? 'bg-primary text-primary-ink' : 'text-ink/60'
                 }`}
               >
                 <Monitor className="h-3.5 w-3.5" />
@@ -535,7 +535,7 @@ export default function EditorPage() {
                 aria-label="Mobile preview"
                 onClick={() => setDevice('mobile')}
                 className={`rounded p-1 ${
-                  device === 'mobile' ? 'bg-primary text-white' : 'text-ink/60'
+                  device === 'mobile' ? 'bg-primary text-primary-ink' : 'text-ink/60'
                 }`}
               >
                 <Smartphone className="h-3.5 w-3.5" />
@@ -560,7 +560,7 @@ export default function EditorPage() {
               <Link
                 href={`/u/${portfolio.slug}`}
                 target="_blank"
-                className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink"
               >
                 Live <ExternalLink className="h-3 w-3" />
               </Link>
@@ -614,7 +614,7 @@ export default function EditorPage() {
                 onClick={() => setTab(key)}
                 className={`rounded-lg py-2 font-medium transition ${
                   tab === key
-                    ? 'bg-primary text-white'
+                    ? 'bg-primary text-primary-ink'
                     : 'text-ink/70 hover:text-white'
                 }`}
               >
@@ -754,7 +754,7 @@ export default function EditorPage() {
                     />
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white"
+                      className="inline-flex items-center gap-1 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-ink"
                     >
                       <Plus className="h-3.5 w-3.5" /> Add
                     </button>

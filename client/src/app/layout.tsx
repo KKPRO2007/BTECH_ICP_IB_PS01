@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter, Playfair_Display, JetBrains_Mono } from 'next/font/google';
+import { Anton, Inter, Playfair_Display, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+// Condensed display face for the uppercase hero headlines
+const anton = Anton({ weight: '400', subsets: ['latin'], variable: '--font-anton' });
 const playfair = Playfair_Display({
   subsets: ['latin'],
   variable: '--font-playfair',
@@ -24,9 +26,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${playfair.variable} ${jetbrains.variable}`}
+      className={`${inter.variable} ${anton.variable} ${playfair.variable} ${jetbrains.variable}`}
     >
-      <body className="min-h-screen bg-shell text-ink antialiased selection:bg-primary/30 selection:text-white">
+      <body className="min-h-screen bg-shell text-ink antialiased selection:bg-primary selection:text-primary-ink">
         {children}
       </body>
     </html>

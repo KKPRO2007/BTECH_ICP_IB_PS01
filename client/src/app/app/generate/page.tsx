@@ -155,7 +155,7 @@ function GenerateContent() {
             <button
               type="submit"
               disabled={running}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary/90 disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-ink hover:bg-primary/90 disabled:opacity-60"
             >
               {running && <Loader2 className="h-4 w-4 animate-spin" />}
               {running ? 'Generating...' : 'Run Pipeline'}

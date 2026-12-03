@@ -125,7 +125,7 @@ export default function CreatorDashboardPage() {
           </div>
           <Link
             href="/app/generate"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-primary/90"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-ink hover:bg-primary/90"
           >
             <Sparkles className="h-4 w-4" />
             {portfolio ? 'Regenerate from GitHub' : 'Generate Portfolio'}
@@ -164,7 +164,7 @@ export default function CreatorDashboardPage() {
             </p>
             <Link
               href="/app/generate"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-ink"
             >
               Start Generation
             </Link>
@@ -241,7 +241,7 @@ export default function CreatorDashboardPage() {
                 <div className="mt-6 flex flex-wrap gap-2.5">
                   <Link
                     href="/app/editor"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary/90"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-ink hover:bg-primary/90"
                   >
                     <Sliders className="h-4 w-4" />
                     Edit Portfolio

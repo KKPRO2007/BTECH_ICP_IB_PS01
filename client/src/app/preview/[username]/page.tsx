@@ -68,7 +68,7 @@ export default function PreviewPage() {
             </Link>
             <Link
               href={`/signup?username=${encodeURIComponent(username)}`}
-              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white"
+              className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-ink"
             >
               Sign Up
             </Link>
@@ -98,7 +98,7 @@ export default function PreviewPage() {
             </Link>
             <Link
               href={`/signup?username=${encodeURIComponent(portfolio.githubUsername)}`}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary/90 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-1.5 text-xs font-semibold text-primary-ink hover:bg-primary/90 sm:text-sm"
             >
               Claim this portfolio
               <ArrowRight className="h-3.5 w-3.5" />

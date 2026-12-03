@@ -106,7 +106,12 @@ export const publicEventSchema = z.object({
   referrer: z.string().max(250).optional(),
 });
 
-export const adminPortfolioActionSchema = z.object({
-  action: z.enum(['TAKEDOWN', 'RESTORE']),
-  reason: z.string().trim().max(300).optional().default(''),
-});
+export const adminPortfolioActionSchema = z
+  .object({
+    action: z.enum(['TAKEDOWN', 'RESTORE']),
+    reason: z.string().trim().max(300).optional().default(''),
+  })
+  .refine((body) => body.action !== 'TAKEDOWN' || body.reason.length >= 3, {
+    message: 'A takedown reason (at least 3 characters) is required.',
+    path: ['reason'],
+  });

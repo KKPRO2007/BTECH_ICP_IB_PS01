@@ -5,3 +5,4 @@ export { Generation, GENERATION_STATUSES } from './Generation.js';
 export { Event, EVENT_TYPES, EVENT_TTL_DAYS } from './Event.js';
 export { ApiQuota, TOKEN_TYPES } from './ApiQuota.js';
 export { Template } from './Template.js';
+export { Notification, NOTIFICATION_TYPES } from './Notification.js';

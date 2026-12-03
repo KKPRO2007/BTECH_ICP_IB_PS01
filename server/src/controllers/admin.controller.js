@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { ApiQuota, Generation, Portfolio, User } from '../models/index.js';
+import { notifyRestore, notifyTakedown } from '../services/notification.service.js';
 import { ApiError, ok } from '../utils/errors.js';
 
 function parsePagination(query) {
@@ -160,10 +161,20 @@ export async function takedownOrRestorePortfolio(req, res, next) {
       portfolio.status = 'TAKEN_DOWN';
       portfolio.takedownReason = reason.trim();
     } else {
+      if (portfolio.status !== 'TAKEN_DOWN') {
+        throw new ApiError(409, 'NOT_TAKEN_DOWN', 'Only a taken-down portfolio can be restored.');
+      }
       portfolio.status = 'READY';
       portfolio.takedownReason = '';
     }
     await portfolio.save();
+
+    // Spec: "Reason required; owner notified"
+    if (action === 'TAKEDOWN') {
+      await notifyTakedown(portfolio, portfolio.takedownReason);
+    } else {
+      await notifyRestore(portfolio);
+    }
 
     return ok(
       res,

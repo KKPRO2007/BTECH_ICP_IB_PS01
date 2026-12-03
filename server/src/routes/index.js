@@ -36,6 +36,11 @@ import {
   getAdminUsers,
   takedownOrRestorePortfolio,
 } from '../controllers/admin.controller.js';
+import {
+  listMyNotifications,
+  markNotificationRead,
+  markAllNotificationsRead,
+} from '../controllers/notification.controller.js';
 import { requireAuth, requireRole } from '../middlewares/auth.middleware.js';
 import { validateBody } from '../middlewares/validate.middleware.js';
 import {
@@ -116,6 +121,11 @@ router.get(
   requireRole('CREATOR', 'ADMIN'),
   getMyAnalytics
 );
+
+// Notifications (owner-only: every query is scoped to req.user.id)
+router.get('/notifications/me', requireAuth, listMyNotifications);
+router.post('/notifications/me/read-all', requireAuth, markAllNotificationsRead);
+router.patch('/notifications/:id/read', requireAuth, markNotificationRead);
 
 // Public & Templates
 router.get('/public/portfolios', listPublicSlugs);

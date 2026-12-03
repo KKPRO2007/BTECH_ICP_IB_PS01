@@ -478,7 +478,7 @@ const paths = {
     }),
   },
   '/public/portfolios/{slug}/resume.pdf': {
-    get: op('Public', 'One-page ATS resume PDF in the creator''s chosen layout', {
+    get: op('Public', 'One-page ATS resume PDF in the layout the creator chose', {
       parameters: [pathParam('slug', 'Portfolio slug', 'kkpro2007'), queryParam('layout', 'Override the layout', { type: 'string', enum: ['classic', 'modern'] })],
       responses: { 200: { description: 'application/pdf' }, 404: errorResponse('Not published') },
     }),

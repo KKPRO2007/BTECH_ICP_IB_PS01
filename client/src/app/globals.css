@@ -29,12 +29,48 @@ body {
     line-height: 0.92;
   }
 
-  /* Card with a faint lime edge that lights up on hover */
+  /* Card with a faint lime edge that lights up on hover, plus a pointer
+     spotlight (--spot-x/--spot-y are set by <SpotlightEffect />). */
   .glow-card {
-    @apply rounded-2xl border border-line bg-surface/80 backdrop-blur-sm transition duration-300;
+    @apply relative rounded-2xl border border-line bg-surface/80 backdrop-blur-sm transition duration-300;
+  }
+  .glow-card::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      380px circle at var(--spot-x, 50%) var(--spot-y, -20%),
+      rgb(198 255 61 / 0.09),
+      transparent 60%
+    );
+    opacity: 0;
+    transition: opacity 0.3s;
+    content: '';
+    pointer-events: none;
+  }
+  .glow-card:hover::before {
+    opacity: 1;
   }
   .glow-card:hover {
     @apply border-primary/50 shadow-glow-sm;
+  }
+
+  /* Hollow lime display text, e.g. the giant footer wordmark */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(198 255 61 / 0.55);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-in {
+    opacity: 1;
+    transform: none;
   }
 
   .btn-lime {
@@ -57,11 +93,30 @@ body {
   }
 }
 
+/* Subtle film grain over the whole app shell (SVG noise, no image request) */
+.grain::after {
+  position: fixed;
+  z-index: 60;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  content: '';
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-up,
   .animate-marquee,
-  .animate-pulse-glow {
+  .animate-pulse-glow,
+  .animate-float-slow,
+  .animate-float-slower {
     animation: none !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 }
 

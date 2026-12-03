@@ -48,11 +48,18 @@ const config: Config = {
           '0%, 100%': { opacity: '0.55' },
           '50%': { opacity: '1' },
         },
+        // translate only, so the element's own rotate transform is preserved
+        float: {
+          '0%, 100%': { translate: '0 0' },
+          '50%': { translate: '0 -14px' },
+        },
       },
       animation: {
         'fade-up': 'fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
         marquee: 'marquee 28s linear infinite',
         'pulse-glow': 'pulse-glow 3s ease-in-out infinite',
+        'float-slow': 'float 6s ease-in-out infinite',
+        'float-slower': 'float 8s ease-in-out -2s infinite',
       },
     },
   },

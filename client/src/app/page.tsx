@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { ContributionSkyline } from '@/components/three';
+import { HeroShowcase } from '@/components/landing/HeroShowcase';
+import { RevealObserver, SpotlightEffect } from '@/components/landing/effects';
 
 const GITHUB_USERNAME = /^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}$/;
 
@@ -92,7 +94,7 @@ const TEMPLATES = [
         <p>$ whoami</p>
         <p className="text-ink/70">full-stack dev</p>
         <p>$ ls projects/</p>
-        <p className="text-ink/70">gitfolio  schedul-ai  edge-proxy</p>
+        <p className="text-ink/70">gitfolio schedul-ai edge-proxy</p>
         <p>
           $ <span className="animate-pulse">▋</span>
         </p>
@@ -102,10 +104,20 @@ const TEMPLATES = [
 ];
 
 const SAMPLES = [
-  { slug: 'kkpro2007', name: 'Krishna Koushik', template: 'Minimal', role: 'Full-Stack & UI Systems' },
+  {
+    slug: 'kkpro2007',
+    name: 'Krishna Koushik',
+    template: 'Minimal',
+    role: 'Full-Stack & UI Systems',
+  },
   { slug: 'adigogetit', name: 'Aditya Singh', template: 'Bento', role: 'Backend & APIs' },
   { slug: 'agrimguptaa', name: 'Agrim Gupta', template: 'Terminal', role: 'Security & Admin' },
-  { slug: 'yashi022006', name: 'Yashi Upadhyay', template: 'Minimal', role: 'Database Engineering' },
+  {
+    slug: 'yashi022006',
+    name: 'Yashi Upadhyay',
+    template: 'Minimal',
+    role: 'Database Engineering',
+  },
 ];
 
 const STATS = [
@@ -151,7 +163,9 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-shell text-ink">
+    <div className="grain min-h-screen bg-shell text-ink">
+      <SpotlightEffect />
+      <RevealObserver />
       <Navbar />
 
       {/* Hero */}
@@ -172,54 +186,59 @@ export default function LandingPage() {
             into a <span className="text-primary">live portfolio</span>
           </h1>
 
-          <p className="mt-6 max-w-xl animate-fade-up text-base text-ink/75 [animation-delay:160ms] sm:text-lg">
-            Type a username. We rank your best repositories, turn READMEs into sharp
-            descriptions, and publish a site and a one-page resume you can share today.
-          </p>
+          <div className="mt-6 flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
+            <div className="max-w-xl">
+              <p className="max-w-xl animate-fade-up text-base text-ink/75 [animation-delay:160ms] sm:text-lg">
+                Type a username. We rank your best repositories, turn READMEs into sharp
+                descriptions, and publish a site and a one-page resume you can share today.
+              </p>
 
-          <form
-            onSubmit={handlePreviewSubmit}
-            noValidate
-            className="mt-8 flex max-w-xl animate-fade-up flex-col gap-3 [animation-delay:240ms] sm:flex-row"
-          >
-            <label htmlFor="hero-username" className="sr-only">
-              GitHub username
-            </label>
-            <div className="relative flex-1">
-              <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-sm text-primary">
-                @
-              </span>
-              <input
-                id="hero-username"
-                type="text"
-                autoComplete="off"
-                spellCheck={false}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                aria-invalid={Boolean(error)}
-                aria-describedby={error ? 'hero-username-error' : undefined}
-                placeholder="torvalds"
-                className="input-dark h-14 pl-9 font-mono text-base"
-              />
+              <form
+                onSubmit={handlePreviewSubmit}
+                noValidate
+                className="mt-8 flex max-w-xl animate-fade-up flex-col gap-3 [animation-delay:240ms] sm:flex-row"
+              >
+                <label htmlFor="hero-username" className="sr-only">
+                  GitHub username
+                </label>
+                <div className="relative flex-1">
+                  <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 font-mono text-sm text-primary">
+                    @
+                  </span>
+                  <input
+                    id="hero-username"
+                    type="text"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? 'hero-username-error' : undefined}
+                    placeholder="torvalds"
+                    className="input-dark h-14 pl-9 font-mono text-base"
+                  />
+                </div>
+                <button type="submit" className="btn-lime h-14 px-7 text-base">
+                  Generate
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+              </form>
+              {error ? (
+                <p id="hero-username-error" role="alert" className="mt-2 text-sm text-danger">
+                  {error}
+                </p>
+              ) : (
+                <p className="mt-3 text-xs text-ink/55">
+                  Free preview, 3 per hour ·{' '}
+                  <Link href="/signup" className="font-medium text-primary hover:underline">
+                    Sign up
+                  </Link>{' '}
+                  to edit, publish to /u/your-name and sync any time
+                </p>
+              )}
             </div>
-            <button type="submit" className="btn-lime h-14 px-7 text-base">
-              Generate
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-          {error ? (
-            <p id="hero-username-error" role="alert" className="mt-2 text-sm text-danger">
-              {error}
-            </p>
-          ) : (
-            <p className="mt-3 text-xs text-ink/55">
-              Free preview, 3 per hour ·{' '}
-              <Link href="/signup" className="font-medium text-primary hover:underline">
-                Sign up
-              </Link>{' '}
-              to edit, publish to /u/your-name and sync any time
-            </p>
-          )}
+            <HeroShowcase />
+          </div>
         </div>
       </section>
 
@@ -235,16 +254,22 @@ export default function LandingPage() {
       </div>
 
       {/* How it works */}
-      <section className="w-full mx-auto max-w-[1760px] px-4 py-20 sm:px-6 lg:px-10 2xl:px-16">
+      <section
+        data-reveal
+        className="w-full mx-auto max-w-[1760px] px-4 py-20 sm:px-6 lg:px-10 2xl:px-16"
+      >
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">How it works</p>
         <h2 className="headline-display mt-3 text-5xl text-white sm:text-6xl">
           Four steps. <span className="text-primary">Zero busywork.</span>
         </h2>
-        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <ol className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:gap-6">
           {STEPS.map((step, i) => {
             const Icon = step.icon;
             return (
-              <li key={step.title} className="glow-card group relative overflow-hidden p-6">
+              <li
+                key={step.title}
+                className="glow-card group relative overflow-hidden p-6 transition-transform duration-300 hover:-translate-y-1.5"
+              >
                 <span className="headline-display absolute -right-2 -top-4 text-8xl text-white/[0.04] transition group-hover:text-primary/10">
                   0{i + 1}
                 </span>
@@ -260,7 +285,7 @@ export default function LandingPage() {
       </section>
 
       {/* Templates */}
-      <section className="border-y border-line bg-surface/40 px-4 py-20 sm:px-6">
+      <section data-reveal className="border-y border-line bg-surface/40 px-4 py-20 sm:px-6">
         <div className="w-full mx-auto max-w-[1760px]">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -270,8 +295,8 @@ export default function LandingPage() {
               </h2>
             </div>
             <p className="max-w-sm text-sm text-ink/70">
-              Switch templates any time without losing a word. Every one is responsive and
-              built to load fast.
+              Switch templates any time without losing a word. Every one is responsive and built to
+              load fast.
             </p>
           </div>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
@@ -290,25 +315,44 @@ export default function LandingPage() {
       </section>
 
       {/* Sample portfolios */}
-      <section className="w-full mx-auto max-w-[1760px] px-4 py-20 sm:px-6 lg:px-10 2xl:px-16">
+      <section
+        data-reveal
+        className="w-full mx-auto max-w-[1760px] px-4 py-20 sm:px-6 lg:px-10 2xl:px-16"
+      >
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <h2 className="headline-display text-5xl text-white sm:text-6xl">
             Live <span className="text-primary">portfolios</span>
           </h2>
-          <Link href="/signup" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+          <Link
+            href="/signup"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
             Build yours <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
         <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SAMPLES.map((sample) => (
-            <Link key={sample.slug} href={`/u/${sample.slug}`} className="glow-card group flex flex-col p-5">
+            <Link
+              key={sample.slug}
+              href={`/u/${sample.slug}`}
+              className="glow-card group flex flex-col p-5 transition-transform duration-300 hover:-translate-y-1.5"
+            >
               <div className="flex items-center justify-between">
                 <span className="rounded-md border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
                   {sample.template}
                 </span>
                 <ArrowUpRight className="h-4 w-4 text-ink/40 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary" />
               </div>
-              <h3 className="mt-6 text-lg font-semibold text-white">{sample.name}</h3>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`https://github.com/${sample.slug}.png?size=96`}
+                alt={`GitHub avatar of ${sample.name}`}
+                width={48}
+                height={48}
+                loading="lazy"
+                className="mt-6 h-12 w-12 rounded-full border border-primary/40 object-cover grayscale transition group-hover:grayscale-0"
+              />
+              <h3 className="mt-4 text-lg font-semibold text-white">{sample.name}</h3>
               <p className="text-sm text-ink/65">{sample.role}</p>
               <p className="mt-auto pt-6 font-mono text-xs text-primary">/u/{sample.slug}</p>
             </Link>
@@ -317,7 +361,7 @@ export default function LandingPage() {
       </section>
 
       {/* Stats */}
-      <section className="border-y border-line bg-surface/40 px-4 py-14 sm:px-6">
+      <section data-reveal className="border-y border-line bg-surface/40 px-4 py-14 sm:px-6">
         <dl className="w-full mx-auto grid max-w-[1760px] grid-cols-2 gap-8 lg:grid-cols-4">
           {STATS.map((stat) => (
             <div key={stat.label}>
@@ -330,11 +374,14 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
+      <section data-reveal className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
         <h2 className="headline-display text-center text-5xl text-white">FAQ</h2>
         <div className="mt-10 space-y-3">
           {FAQS.map((item) => (
-            <details key={item.q} className="glow-card group p-5 [&_summary::-webkit-details-marker]:hidden">
+            <details
+              key={item.q}
+              className="glow-card group p-5 [&_summary::-webkit-details-marker]:hidden"
+            >
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-white">
                 {item.q}
                 <Plus className="h-4 w-4 shrink-0 text-primary transition group-open:rotate-45" />
@@ -346,9 +393,11 @@ export default function LandingPage() {
       </section>
 
       {/* CTA */}
-      <section className="px-4 pb-20 sm:px-6">
+      <section data-reveal className="px-4 pb-20 sm:px-6">
         <div className="w-full relative mx-auto max-w-[1760px] overflow-hidden rounded-3xl bg-primary px-6 py-14 text-primary-ink sm:px-12">
-          <h2 className="headline-display max-w-2xl text-5xl sm:text-7xl">Your portfolio is one username away.</h2>
+          <h2 className="headline-display max-w-2xl text-5xl sm:text-7xl">
+            Your portfolio is one username away.
+          </h2>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
               href="/signup"
@@ -366,8 +415,17 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-line px-4 py-8 text-center text-xs text-ink/50">
-        GitFolio · PS01 GitHub → Portfolio Generator · Generated from public GitHub data.
+      <footer className="overflow-hidden border-t border-line px-4 pt-10 sm:px-6 lg:px-10">
+        <div className="flex flex-col justify-between gap-3 text-xs text-ink/50 sm:flex-row">
+          <span>GitFolio · PS01 GitHub → Portfolio Generator · B.Tech ICP Section IB</span>
+          <span>Generated from public GitHub data.</span>
+        </div>
+        <p
+          aria-hidden="true"
+          className="headline-display text-outline -mb-[0.18em] mt-6 select-none text-center text-[22vw] leading-none"
+        >
+          GitFolio
+        </p>
       </footer>
     </div>
   );

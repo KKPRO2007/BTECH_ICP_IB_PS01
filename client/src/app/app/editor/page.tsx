@@ -965,7 +965,7 @@ export default function EditorPage() {
                     Template
                   </label>
                   <div className="grid grid-cols-3 gap-2">
-                    {(['minimal', 'bento', 'terminal'] as TemplateKey[]).map(
+                    {(['minimal', 'bento', 'terminal', 'aurora'] as TemplateKey[]).map(
                       (tpl) => (
                         <button
                           key={tpl}

@@ -71,6 +71,16 @@ const TEMPLATES = [
     defaultTheme: { accent: '#A3E635', mode: 'dark', fontPair: 'mono' },
     isActive: true,
   },
+  {
+    key: 'aurora',
+    name: 'Aurora Glass',
+    description:
+      'Drifting aurora colour field from your accent, gradient name, frosted-glass stats and project cards that tilt in 3D.',
+    tagline: 'Show-stopping first impression for creative engineers',
+    thumbnail: '/templates/aurora.svg',
+    defaultTheme: { accent: '#8B5CF6', mode: 'dark', fontPair: 'modern' },
+    isActive: true,
+  },
 ];
 
 async function seed() {
@@ -276,8 +286,8 @@ async function seed() {
       email: 'yashi@demo.com',
       githubUsername: 'yashi022006',
       slug: 'yashi022006',
-      templateId: 'minimal',
-      theme: { accent: '#0EA5E9', mode: 'light', fontPair: 'editorial' },
+      templateId: 'aurora',
+      theme: { accent: '#8B5CF6', mode: 'dark', fontPair: 'modern' },
       headline: 'Database & Backend Data Engineer',
       bio: 'Designing MongoDB schemas, TTL-based caching and index strategies that keep APIs fast and within GitHub rate limits.',
       location: 'Mathura, India',

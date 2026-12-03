@@ -1,4 +1,4 @@
-export type TemplateKey = 'minimal' | 'bento' | 'terminal';
+export type TemplateKey = 'minimal' | 'bento' | 'terminal' | 'aurora';
 
 export interface EditableText {
   value: string;

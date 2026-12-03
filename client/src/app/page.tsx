@@ -26,7 +26,7 @@ const MARQUEE = [
   'MongoDB TTL snapshot cache',
   'Zod-validated AI copy',
   'Live SSE progress',
-  '3 distinct templates',
+  '4 distinct templates',
   'One-page ATS resume',
   'Open Graph cards',
 ];
@@ -101,6 +101,23 @@ const TEMPLATES = [
       </div>
     ),
   },
+  {
+    key: 'aurora',
+    name: 'Aurora',
+    blurb: 'Glowing colour field, glass cards, 3D tilt.',
+    preview: (
+      <div className="relative h-full overflow-hidden rounded-lg bg-[#07060E] p-3">
+        <div className="absolute -left-6 -top-6 h-24 w-24 rounded-full bg-violet-500/60 blur-2xl" />
+        <div className="absolute -bottom-8 right-0 h-24 w-28 rounded-full bg-fuchsia-500/40 blur-2xl" />
+        <div className="relative mx-auto mt-2 h-6 w-6 rounded-full bg-white/80" />
+        <div className="relative mx-auto mt-2 h-2.5 w-2/3 rounded bg-gradient-to-r from-white to-violet-400" />
+        <div className="relative mt-3 grid grid-cols-2 gap-1.5">
+          <div className="h-8 rounded-md border border-white/20 bg-white/10" />
+          <div className="h-8 rounded-md border border-white/20 bg-white/10" />
+        </div>
+      </div>
+    ),
+  },
 ];
 
 const SAMPLES = [
@@ -115,7 +132,7 @@ const SAMPLES = [
   {
     slug: 'yashi022006',
     name: 'Yashi Upadhyay',
-    template: 'Minimal',
+    template: 'Aurora',
     role: 'Database Engineering',
   },
 ];
@@ -123,7 +140,7 @@ const SAMPLES = [
 const STATS = [
   { value: '0', label: 'GitHub calls on a cached repeat' },
   { value: '<15s', label: 'from username to preview' },
-  { value: '3', label: 'visually distinct templates' },
+  { value: '4', label: 'visually distinct templates' },
   { value: '1', label: 'page ATS-friendly resume' },
 ];
 
@@ -291,7 +308,7 @@ export default function LandingPage() {
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Templates</p>
               <h2 className="headline-display mt-3 text-5xl text-white sm:text-6xl">
-                Same data. <span className="text-primary">Three looks.</span>
+                Same data. <span className="text-primary">Four looks.</span>
               </h2>
             </div>
             <p className="max-w-sm text-sm text-ink/70">
@@ -299,7 +316,7 @@ export default function LandingPage() {
               load fast.
             </p>
           </div>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {TEMPLATES.map((tpl) => (
               <div key={tpl.key} className="glow-card p-4">
                 <div className="aspect-[4/3]">{tpl.preview}</div>

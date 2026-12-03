@@ -14,7 +14,7 @@ const DEFAULT_DEV_ENC_KEY =
 export const env = {
   port: Number(process.env.PORT) || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
-  databaseUrl: process.env.DATABASE_URL || process.env.POSTGRES_URL || '',
+  mongoUri: process.env.MONGO_URI || '',
   jwtSecret: process.env.JWT_SECRET || 'dev_jwt_secret_change_before_prod',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientUrl: process.env.CLIENT_URL || 'http://localhost:3000',

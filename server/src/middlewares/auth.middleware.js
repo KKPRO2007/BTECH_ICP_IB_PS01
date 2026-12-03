@@ -1,11 +1,12 @@
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env.js';
-import { prisma } from '../config/db.js';
+import mongoose from 'mongoose';
+import { User } from '../models/index.js';
 import { ApiError } from '../utils/errors.js';
 
 export function signAccessToken(user) {
   return jwt.sign(
-    { sub: user.id, role: user.role, email: user.email },
+    { sub: String(user.id), role: user.role, email: user.email },
     env.jwtSecret,
     { expiresIn: env.jwtExpiresIn }
   );
@@ -37,19 +38,11 @@ export async function requireAuth(req, _res, next) {
       throw new ApiError(401, 'INVALID_TOKEN', 'Invalid or expired access token.');
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: payload.sub },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        role: true,
-        isActive: true,
-        githubUsername: true,
-        githubId: true,
-        githubToken: true,
-      },
-    });
+    // githubToken is select:false on the model; load it here so controllers can
+    // decrypt it for the user's own GitHub quota. toJSON still strips it.
+    const user = mongoose.isValidObjectId(payload.sub)
+      ? await User.findById(payload.sub).select('+githubToken')
+      : null;
 
     if (!user || !user.isActive) {
       throw new ApiError(401, 'ACCOUNT_INACTIVE', 'Account not found or disabled.');

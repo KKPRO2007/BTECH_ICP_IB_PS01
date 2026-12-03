@@ -1,4 +1,4 @@
-import { prisma } from '../config/db.js';
+import { Generation, Portfolio, Snapshot, User } from '../models/index.js';
 import { env } from '../config/env.js';
 import { githubService } from './github.service.js';
 import {
@@ -7,6 +7,7 @@ import {
   selectTopCandidates,
 } from './score.service.js';
 import { aiService, cleanReadme } from './ai.service.js';
+import { pinSnapshot } from './snapshot.service.js';
 import { jobBus } from '../utils/sse.js';
 import { ApiError } from '../utils/errors.js';
 
@@ -41,11 +42,8 @@ export async function resolveAvailableSlug(baseUsername, excludePortfolioId = nu
   ];
 
   for (const candidate of candidates) {
-    const existing = await prisma.portfolio.findUnique({
-      where: { slug: candidate },
-      select: { id: true },
-    });
-    if (!existing || existing.id === excludePortfolioId) {
+    const existing = await Portfolio.findOne({ slug: candidate }).select('_id').lean();
+    if (!existing || String(existing._id) === String(excludePortfolioId)) {
       return candidate;
     }
   }
@@ -62,13 +60,12 @@ async function fetchOrReuseSnapshot({
   let cacheHits = 0;
 
   // Check valid TTL snapshot first -> 0 GitHub calls on repeat!
-  const cached = await prisma.snapshot.findFirst({
-    where: {
-      githubUsername: normalized,
-      expiresAt: { gt: new Date() },
-    },
-    orderBy: { fetchedAt: 'desc' },
-  });
+  const cached = await Snapshot.findOne({
+    githubUsername: normalized,
+    expiresAt: { $gt: new Date() },
+  })
+    .sort({ fetchedAt: -1 })
+    .lean(); // plain objects: the scoring code spreads repos ({ ...repo })
 
   if (cached) {
     cacheHits += 1;
@@ -107,10 +104,9 @@ async function fetchOrReuseSnapshot({
   } catch (err) {
     // Graceful stale cache fallback if GitHub is rate limited
     if (err?.code === 'GITHUB_RATE_LIMITED') {
-      const stale = await prisma.snapshot.findFirst({
-        where: { githubUsername: normalized },
-        orderBy: { fetchedAt: 'desc' },
-      });
+      const stale = await Snapshot.findOne({ githubUsername: normalized })
+        .sort({ fetchedAt: -1 })
+        .lean();
       if (stale) {
         cacheHits += 1;
         await onStep('FETCH_PROFILE', 'done', Date.now() - tProfile, {
@@ -213,21 +209,19 @@ async function fetchOrReuseSnapshot({
     Date.now() + env.snapshotTtlHours * 60 * 60 * 1000
   );
 
-  const snapshot = await prisma.snapshot.create({
-    data: {
-      githubUsername: normalized,
-      profile: profileRes.data,
-      repos: finalReposForSnapshot,
-      languages,
-      contributions: contribRes.data,
-      etags: {
-        profile: profileRes.etag || '',
-        repos: reposRes.etag || '',
-        readmes: readmeEtags,
-      },
-      fetchedAt: new Date(),
-      expiresAt,
+  const snapshot = await Snapshot.create({
+    githubUsername: normalized,
+    profile: profileRes.data,
+    repos: finalReposForSnapshot,
+    languages,
+    contributions: contribRes.data,
+    etags: {
+      profile: profileRes.etag || '',
+      repos: reposRes.etag || '',
+      readmes: readmeEtags,
     },
+    fetchedAt: new Date(),
+    expiresAt,
   });
 
   return {
@@ -240,44 +234,40 @@ async function fetchOrReuseSnapshot({
 }
 
 /**
- * Start a Creator generation job and persist progress in PostgreSQL + SSE bus.
+ * Start a Creator generation job and persist progress in MongoDB + SSE bus.
  */
 export async function createGenerationJob({ userId, username, userToken = '' }) {
   const normalized = username.toLowerCase().trim();
 
-  const existingPortfolio = await prisma.portfolio.findUnique({
-    where: { ownerId: userId },
-  });
-
-  if (existingPortfolio?.status === 'GENERATING') {
-    throw new ApiError(
-      409,
-      'GENERATION_IN_PROGRESS',
-      'A portfolio generation is already running for your account.'
-    );
-  }
-
-  const job = await prisma.generation.create({
-    data: {
-      userId,
-      username: normalized,
-      isPreview: false,
-      status: 'RUNNING',
-      steps: createInitialSteps(),
-      startedAt: new Date(),
-    },
-  });
-
+  // Atomic claim: flip the portfolio to GENERATING only if it is not already.
+  // Two parallel requests cannot both pass, unlike a read-then-write check.
+  const existingPortfolio = await Portfolio.findOne({ ownerId: userId }).select('_id').lean();
   if (existingPortfolio) {
-    await prisma.portfolio.update({
-      where: { id: existingPortfolio.id },
-      data: { status: 'GENERATING', failureReason: '' },
-    });
+    const claimed = await Portfolio.findOneAndUpdate(
+      { _id: existingPortfolio._id, status: { $ne: 'GENERATING' } },
+      { $set: { status: 'GENERATING', failureReason: '' } }
+    );
+    if (!claimed) {
+      throw new ApiError(
+        409,
+        'GENERATION_IN_PROGRESS',
+        'A portfolio generation is already running for your account.'
+      );
+    }
   }
+
+  const job = await Generation.create({
+    userId,
+    username: normalized,
+    isPreview: false,
+    status: 'RUNNING',
+    steps: createInitialSteps(),
+    startedAt: new Date(),
+  });
 
   const runner = () =>
     executeGenerationJob({
-      jobId: job.id,
+      jobId: String(job.id),
       userId,
       username: normalized,
       userToken,
@@ -313,12 +303,11 @@ export async function executeGenerationJob({
       ms,
       ...meta,
     });
-    await prisma.generation
-      .update({
-        where: { id: jobId },
-        data: { steps: stepsState },
-      })
-      .catch(() => {});
+    // Persist every step so the SSE endpoint can replay progress from MongoDB
+    // even if this serverless instance is not the one serving the stream.
+    await Generation.updateOne({ _id: jobId }, { $set: { steps: stepsState } }).catch(
+      () => {}
+    );
   };
 
   try {
@@ -405,19 +394,18 @@ export async function executeGenerationJob({
       };
     });
 
-    const user = await prisma.user.findUnique({ where: { id: userId } });
-    const existingPortfolio = await prisma.portfolio.findUnique({
-      where: { ownerId: userId },
-    });
+    const user = await User.findById(userId);
+    const existingPortfolio = await Portfolio.findOne({ ownerId: userId });
+    const previousSnapshotId = existingPortfolio?.snapshotId || null;
 
     const slug =
       existingPortfolio?.slug ||
-      (await resolveAvailableSlug(username, existingPortfolio?.id));
+      (await resolveAvailableSlug(username, existingPortfolio?._id));
 
     const savedPortfolio = existingPortfolio
-      ? await prisma.portfolio.update({
-          where: { id: existingPortfolio.id },
-          data: {
+      ? await Portfolio.findByIdAndUpdate(
+          existingPortfolio._id,
+          {
             githubUsername: username,
             status:
               existingPortfolio.status === 'PUBLISHED' ? 'PUBLISHED' : 'READY',
@@ -434,72 +422,73 @@ export async function executeGenerationJob({
             location: snapshot.profile?.location || '',
             contactEmail: existingPortfolio.contactEmail || user?.email || '',
             projects: projectsPayload,
-            snapshotId: snapshot.id,
+            snapshotId: snapshot._id,
             lastSyncedAt: new Date(),
           },
-        })
-      : await prisma.portfolio.create({
-          data: {
-            ownerId: userId,
-            githubUsername: username,
-            slug,
-            status: 'READY',
-            aiPendingRetry,
-            headline: { value: bioAi.headline, isEdited: false },
-            bio: { value: bioAi.bio, isEdited: false },
-            displayName: snapshot.profile?.name || username,
-            avatarUrl: snapshot.profile?.avatarUrl || '',
-            location: snapshot.profile?.location || '',
-            contactEmail: user?.email || '',
-            projects: projectsPayload,
-            sections: [
-              { type: 'EXPERIENCE', items: [] },
-              { type: 'EDUCATION', items: [] },
-              { type: 'ACHIEVEMENT', items: [] },
-              { type: 'SKILLS', items: [] },
-              {
-                type: 'LINKS',
-                items: [
-                  {
-                    id: 'github-link',
-                    title: 'GitHub',
-                    subtitle: `github.com/${username}`,
-                    url: `https://github.com/${username}`,
-                  },
-                ],
-              },
-            ],
-            templateId: 'minimal',
-            theme: { accent: '#4F46E5', mode: 'dark', fontPair: 'modern' },
-            snapshotId: snapshot.id,
-            lastSyncedAt: new Date(),
-          },
+          { new: true, runValidators: true }
+        )
+      : await Portfolio.create({
+          ownerId: userId,
+          githubUsername: username,
+          slug,
+          status: 'READY',
+          aiPendingRetry,
+          headline: { value: bioAi.headline, isEdited: false },
+          bio: { value: bioAi.bio, isEdited: false },
+          displayName: snapshot.profile?.name || username,
+          avatarUrl: snapshot.profile?.avatarUrl || '',
+          location: snapshot.profile?.location || '',
+          contactEmail: user?.email || '',
+          projects: projectsPayload,
+          sections: [
+            { type: 'EXPERIENCE', items: [] },
+            { type: 'EDUCATION', items: [] },
+            { type: 'ACHIEVEMENT', items: [] },
+            { type: 'SKILLS', items: [] },
+            {
+              type: 'LINKS',
+              items: [
+                {
+                  id: 'github-link',
+                  title: 'GitHub',
+                  subtitle: `github.com/${username}`,
+                  url: `https://github.com/${username}`,
+                },
+              ],
+            },
+          ],
+          templateId: 'minimal',
+          theme: { accent: '#4F46E5', mode: 'dark', fontPair: 'modern' },
+          snapshotId: snapshot._id,
+          lastSyncedAt: new Date(),
         });
 
-    if (!user?.githubUsername) {
-      await prisma.user.update({
-        where: { id: userId },
-        data: { githubUsername: username },
-      });
+    await pinSnapshot(snapshot._id, previousSnapshotId);
+
+    if (user && !user.githubUsername) {
+      user.githubUsername = username;
+      await user.save();
     }
 
     await emitStep('BUILD_PORTFOLIO', 'done', Date.now() - tBuild);
 
-    await prisma.generation.update({
-      where: { id: jobId },
-      data: {
-        status: 'COMPLETED',
-        steps: stepsState,
-        githubCalls,
-        cacheHits,
-        aiTokens,
-        portfolioId: savedPortfolio.id,
-        finishedAt: new Date(),
-      },
-    });
+    await Generation.updateOne(
+      { _id: jobId },
+      {
+        $set: {
+          status: 'COMPLETED',
+          steps: stepsState,
+          githubCalls,
+          cacheHits,
+          aiTokens,
+          portfolioId: savedPortfolio._id,
+          finishedAt: new Date(),
+        },
+      }
+    );
 
     jobBus.emitJobEvent(jobId, 'complete', {
-      portfolioId: savedPortfolio.id,
+      portfolioId: String(savedPortfolio._id),
       featured: featuredRepos.length,
       githubCalls,
       cacheHits,
@@ -508,24 +497,24 @@ export async function executeGenerationJob({
     const errorCode = err?.code || 'GENERATION_FAILED';
     const errorMessage = err?.message || 'Generation failed.';
 
-    await prisma.generation.update({
-      where: { id: jobId },
-      data: {
-        status: 'FAILED',
-        steps: stepsState,
-        aiTokens,
-        errorCode,
-        errorMessage,
-        finishedAt: new Date(),
-      },
-    });
+    await Generation.updateOne(
+      { _id: jobId },
+      {
+        $set: {
+          status: 'FAILED',
+          steps: stepsState,
+          aiTokens,
+          errorCode,
+          errorMessage,
+          finishedAt: new Date(),
+        },
+      }
+    ).catch(() => {});
 
-    await prisma.portfolio
-      .updateMany({
-        where: { ownerId: userId, status: 'GENERATING' },
-        data: { status: 'FAILED', failureReason: errorMessage },
-      })
-      .catch(() => {});
+    await Portfolio.updateMany(
+      { ownerId: userId, status: 'GENERATING' },
+      { $set: { status: 'FAILED', failureReason: errorMessage } }
+    ).catch(() => {});
 
     jobBus.emitJobEvent(jobId, 'error', {
       code: errorCode,
@@ -578,19 +567,17 @@ export async function runPreviewGeneration(username) {
   const bioAi = await aiService.writeBio(snapshot.profile, featuredRepos);
   aiTokens += bioAi.tokens;
 
-  await prisma.generation.create({
-    data: {
-      userId: null,
-      username: normalized,
-      isPreview: true,
-      status: 'COMPLETED',
-      steps: [],
-      githubCalls,
-      cacheHits,
-      aiTokens,
-      startedAt: new Date(),
-      finishedAt: new Date(),
-    },
+  await Generation.create({
+    userId: null,
+    username: normalized,
+    isPreview: true,
+    status: 'COMPLETED',
+    steps: [],
+    githubCalls,
+    cacheHits,
+    aiTokens,
+    startedAt: new Date(),
+    finishedAt: new Date(),
   });
 
   return {

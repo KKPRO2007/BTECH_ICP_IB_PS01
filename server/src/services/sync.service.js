@@ -1,4 +1,4 @@
-import { prisma } from '../config/db.js';
+import { Portfolio, Snapshot } from '../models/index.js';
 import { env } from '../config/env.js';
 import { githubService } from './github.service.js';
 import {
@@ -7,9 +7,12 @@ import {
   selectTopCandidates,
 } from './score.service.js';
 import { aiService, cleanReadme } from './ai.service.js';
+import { pinSnapshot } from './snapshot.service.js';
 import { ApiError } from '../utils/errors.js';
 
 const SYNC_COOLDOWN_MS = 10 * 60 * 1000;
+// A lock older than this belongs to a crashed/timed-out serverless run.
+const SYNC_LOCK_STALE_MS = 2 * 60 * 1000;
 
 /**
  * Pure merge helper (unit-tested in sync.service.test.js):
@@ -127,10 +130,7 @@ export async function syncCreatorPortfolio({
   userToken = '',
   bypassCooldown = false,
 }) {
-  const portfolio = await prisma.portfolio.findUnique({
-    where: { id: portfolioId },
-    include: { snapshot: true },
-  });
+  const portfolio = await Portfolio.findById(portfolioId).populate('snapshot').lean();
 
   if (!portfolio) {
     throw new ApiError(404, 'PORTFOLIO_NOT_FOUND', 'Portfolio not found.');
@@ -160,13 +160,22 @@ export async function syncCreatorPortfolio({
     );
   }
 
-  // Atomic lock check
-  const locked = await prisma.portfolio.updateMany({
-    where: { id: portfolio.id, syncInProgress: false },
-    data: { syncInProgress: true },
-  });
+  // Atomic lock: a single findOneAndUpdate both checks and takes the lock,
+  // so two simultaneous Sync clicks cannot both get through.
+  const staleBefore = new Date(Date.now() - SYNC_LOCK_STALE_MS);
+  const locked = await Portfolio.findOneAndUpdate(
+    {
+      _id: portfolio._id,
+      $or: [
+        { syncInProgress: false },
+        { syncLockedAt: null },
+        { syncLockedAt: { $lt: staleBefore } },
+      ],
+    },
+    { $set: { syncInProgress: true, syncLockedAt: new Date() } }
+  );
 
-  if (locked.count === 0) {
+  if (!locked) {
     throw new ApiError(
       409,
       'SYNC_IN_PROGRESS',
@@ -253,23 +262,19 @@ export async function syncCreatorPortfolio({
     });
     githubCalls += contribRes.apiCalls;
 
-    const newSnapshot = await prisma.snapshot.create({
-      data: {
-        githubUsername: username,
-        profile: profileData,
-        repos: enrichedRepos,
-        languages: githubService.aggregateLanguages(enrichedRepos),
-        contributions: contribRes.data,
-        etags: {
-          profile: profileRes.etag || prevEtags.profile || '',
-          repos: reposRes.etag || prevEtags.repos || '',
-          readmes: nextReadmeEtags,
-        },
-        fetchedAt: new Date(),
-        expiresAt: new Date(
-          Date.now() + env.snapshotTtlHours * 60 * 60 * 1000
-        ),
+    const newSnapshot = await Snapshot.create({
+      githubUsername: username,
+      profile: profileData,
+      repos: enrichedRepos,
+      languages: githubService.aggregateLanguages(enrichedRepos),
+      contributions: contribRes.data,
+      etags: {
+        profile: profileRes.etag || prevEtags.profile || '',
+        repos: reposRes.etag || prevEtags.repos || '',
+        readmes: nextReadmeEtags,
       },
+      fetchedAt: new Date(),
+      expiresAt: new Date(Date.now() + env.snapshotTtlHours * 60 * 60 * 1000),
     });
 
     // Only invoke AI for newly discovered repos or unedited featured ones
@@ -311,27 +316,31 @@ export async function syncCreatorPortfolio({
       bioAi,
     });
 
-    const updated = await prisma.portfolio.update({
-      where: { id: portfolio.id },
-      data: {
-        ...merged,
-        snapshotId: newSnapshot.id,
-        lastSyncedAt: new Date(),
-        syncInProgress: false,
+    const updated = await Portfolio.findByIdAndUpdate(
+      portfolio._id,
+      {
+        $set: {
+          ...merged,
+          snapshotId: newSnapshot._id,
+          lastSyncedAt: new Date(),
+          syncInProgress: false,
+          syncLockedAt: null,
+        },
       },
-      include: { snapshot: true },
-    });
+      { new: true, runValidators: true }
+    ).populate('snapshot');
+
+    await pinSnapshot(newSnapshot._id, portfolio.snapshotId);
 
     return {
       portfolio: updated,
       stats: { githubCalls, cacheHits },
     };
   } finally {
-    await prisma.portfolio
-      .update({
-        where: { id: portfolio.id },
-        data: { syncInProgress: false },
-      })
-      .catch(() => {});
+    // Always release the lock, even if GitHub or the AI call threw
+    await Portfolio.updateOne(
+      { _id: portfolio._id },
+      { $set: { syncInProgress: false, syncLockedAt: null } }
+    ).catch(() => {});
   }
 }

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { ZodError } from 'zod';
 import { ApiError } from '../utils/errors.js';
 
@@ -37,17 +38,35 @@ export function errorHandler(err, _req, res, _next) {
     });
   }
 
-  // Prisma known request errors
-  if (err?.code === 'P2002') {
+  // MongoDB duplicate key (unique index on email, slug, ownerId, githubId...)
+  if (err?.code === 11000) {
+    const field = Object.keys(err.keyPattern || err.keyValue || {})[0] || 'value';
     return res.status(409).json({
       success: false,
       error: {
         code: 'CONFLICT',
-        message: 'A record with that unique value already exists.',
+        message: `A record with that ${field} already exists.`,
       },
     });
   }
-  if (err?.code === 'P2025') {
+
+  // Mongoose schema validation (enum, match, required) -> 400 with field details
+  if (err instanceof mongoose.Error.ValidationError) {
+    return res.status(400).json({
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: Object.values(err.errors)[0]?.message || 'Validation failed.',
+        details: Object.values(err.errors).map((e) => ({
+          field: e.path,
+          message: e.message,
+        })),
+      },
+    });
+  }
+
+  // Malformed ObjectId in a URL param -> treat as "not found", never a 500
+  if (err instanceof mongoose.Error.CastError) {
     return res.status(404).json({
       success: false,
       error: {

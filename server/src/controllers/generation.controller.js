@@ -1,4 +1,5 @@
-import { prisma } from '../config/db.js';
+import mongoose from 'mongoose';
+import { Generation } from '../models/index.js';
 import {
   createGenerationJob,
   runPreviewGeneration,
@@ -22,7 +23,7 @@ export async function startGeneration(req, res, next) {
 
     return ok(
       res,
-      { jobId: job.id, status: job.status, username: job.username },
+      { jobId: String(job.id), status: job.status, username: job.username },
       'Generation started.',
       202
     );
@@ -34,11 +35,13 @@ export async function startGeneration(req, res, next) {
 export async function streamGeneration(req, res, next) {
   try {
     const { jobId } = req.params;
-    const job = await prisma.generation.findUnique({ where: { id: jobId } });
+    const job = mongoose.isValidObjectId(jobId)
+      ? await Generation.findById(jobId).lean()
+      : null;
     if (!job) {
       throw new ApiError(404, 'JOB_NOT_FOUND', 'Generation job not found.');
     }
-    if (job.userId && job.userId !== req.user.id && req.user.role !== 'ADMIN') {
+    if (job.userId && String(job.userId) !== String(req.user.id) && req.user.role !== 'ADMIN') {
       throw new ApiError(403, 'FORBIDDEN', 'You cannot access this generation job.');
     }
 
@@ -60,7 +63,7 @@ export async function streamGeneration(req, res, next) {
       }
       if (job.status === 'COMPLETED') {
         writeEvent('complete', {
-          portfolioId: job.portfolioId,
+          portfolioId: job.portfolioId ? String(job.portfolioId) : null,
           githubCalls: job.githubCalls,
           cacheHits: job.cacheHits,
           aiTokens: job.aiTokens,
@@ -96,11 +99,11 @@ export async function streamGeneration(req, res, next) {
     // Fallback DB polling for multi-instance / serverless continuity
     const pollInterval = setInterval(async () => {
       if (closed) return;
-      const fresh = await prisma.generation.findUnique({ where: { id: jobId } });
+      const fresh = await Generation.findById(jobId).lean().catch(() => null);
       if (!fresh) return;
       if (fresh.status === 'COMPLETED') {
         writeEvent('complete', {
-          portfolioId: fresh.portfolioId,
+          portfolioId: fresh.portfolioId ? String(fresh.portfolioId) : null,
           githubCalls: fresh.githubCalls,
           cacheHits: fresh.cacheHits,
           aiTokens: fresh.aiTokens,

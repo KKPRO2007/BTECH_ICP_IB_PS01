@@ -1,8 +1,26 @@
-import { prisma } from '../config/db.js';
+import mongoose from 'mongoose';
+import { Event, Generation, Portfolio, SLUG_PATTERN } from '../models/index.js';
 import { generateResumePdfBuffer } from '../services/pdf.service.js';
 import { syncCreatorPortfolio } from '../services/sync.service.js';
 import { decryptToken } from '../utils/crypto.js';
 import { ApiError, ok } from '../utils/errors.js';
+
+const EDITABLE_FIELDS = [
+  'slug',
+  'displayName',
+  'contactEmail',
+  'location',
+  'headline',
+  'bio',
+  'projects',
+  'sections',
+  'templateId',
+  'theme',
+];
+
+function findOwnPortfolio(userId) {
+  return Portfolio.findOne({ ownerId: userId });
+}
 
 async function suggestAvailableSlugs(base) {
   const clean = base.toLowerCase().replace(/[^a-z0-9-]/g, '-').slice(0, 22);
@@ -13,25 +31,38 @@ async function suggestAvailableSlugs(base) {
     `${clean}-gh`,
     `${clean}-pro`,
   ];
-  const existing = await prisma.portfolio.findMany({
-    where: { slug: { in: candidates } },
-    select: { slug: true },
-  });
+  const existing = await Portfolio.find({ slug: { $in: candidates } })
+    .select('slug')
+    .lean();
   const taken = new Set(existing.map((e) => e.slug));
   return candidates.filter((c) => !taken.has(c)).slice(0, 3);
 }
 
+/** 409 SLUG_TAKEN with 3 free suggestions if another portfolio already owns the slug. */
+async function assertSlugAvailable(slug, portfolioId) {
+  const conflict = await Portfolio.findOne({
+    slug,
+    _id: { $ne: portfolioId },
+  })
+    .select('_id')
+    .lean();
+  if (conflict) {
+    const suggestions = await suggestAvailableSlugs(slug);
+    throw new ApiError(
+      409,
+      'SLUG_TAKEN',
+      `Slug '${slug}' is already taken.`,
+      suggestions.map((s) => ({ suggestion: s }))
+    );
+  }
+}
+
 export async function getMyPortfolio(req, res, next) {
   try {
-    const portfolio = await prisma.portfolio.findUnique({
-      where: { ownerId: req.user.id },
-      include: { snapshot: true },
-    });
-
-    const latestGeneration = await prisma.generation.findFirst({
-      where: { userId: req.user.id },
-      orderBy: { createdAt: 'desc' },
-    });
+    const [portfolio, latestGeneration] = await Promise.all([
+      findOwnPortfolio(req.user.id).populate('snapshot'),
+      Generation.findOne({ userId: req.user.id }).sort({ createdAt: -1 }),
+    ]);
 
     return ok(res, {
       portfolio: portfolio || null,
@@ -45,10 +76,7 @@ export async function getMyPortfolio(req, res, next) {
 /** Generates a private draft resume; it never records public visitor analytics. */
 export async function downloadMyResumePdf(req, res, next) {
   try {
-    const portfolio = await prisma.portfolio.findUnique({
-      where: { ownerId: req.user.id },
-      include: { snapshot: true },
-    });
+    const portfolio = await findOwnPortfolio(req.user.id).populate('snapshot');
     if (!portfolio) {
       throw new ApiError(404, 'PORTFOLIO_NOT_FOUND', 'Generate a portfolio before creating a resume.');
     }
@@ -56,7 +84,7 @@ export async function downloadMyResumePdf(req, res, next) {
       throw new ApiError(409, 'PORTFOLIO_GENERATING', 'Your portfolio is still being generated. Try again shortly.');
     }
 
-    const pdfBuffer = await generateResumePdfBuffer(portfolio);
+    const pdfBuffer = await generateResumePdfBuffer(portfolio.toJSON());
     const baseName = String(portfolio.slug || portfolio.githubUsername || 'gitfolio-resume')
       .replace(/[^a-z0-9-]/gi, '-')
       .replace(/^-+|-+$/g, '') || 'gitfolio-resume';
@@ -71,46 +99,20 @@ export async function downloadMyResumePdf(req, res, next) {
 
 async function applyPortfolioPatch(portfolio, body) {
   if (body.slug && body.slug !== portfolio.slug) {
-    const conflict = await prisma.portfolio.findUnique({
-      where: { slug: body.slug },
-      select: { id: true },
-    });
-    if (conflict && conflict.id !== portfolio.id) {
-      const suggestions = await suggestAvailableSlugs(body.slug);
-      throw new ApiError(
-        409,
-        'SLUG_TAKEN',
-        `Slug '${body.slug}' is already taken.`,
-        suggestions.map((s) => ({ suggestion: s }))
-      );
-    }
+    await assertSlugAvailable(body.slug, portfolio._id);
   }
 
-  return prisma.portfolio.update({
-    where: { id: portfolio.id },
-    data: {
-      ...(body.slug !== undefined ? { slug: body.slug } : {}),
-      ...(body.displayName !== undefined ? { displayName: body.displayName } : {}),
-      ...(body.contactEmail !== undefined
-        ? { contactEmail: body.contactEmail }
-        : {}),
-      ...(body.location !== undefined ? { location: body.location } : {}),
-      ...(body.headline !== undefined ? { headline: body.headline } : {}),
-      ...(body.bio !== undefined ? { bio: body.bio } : {}),
-      ...(body.projects !== undefined ? { projects: body.projects } : {}),
-      ...(body.sections !== undefined ? { sections: body.sections } : {}),
-      ...(body.templateId !== undefined ? { templateId: body.templateId } : {}),
-      ...(body.theme !== undefined ? { theme: body.theme } : {}),
-    },
-    include: { snapshot: true },
-  });
+  for (const field of EDITABLE_FIELDS) {
+    if (body[field] !== undefined) portfolio.set(field, body[field]);
+  }
+  await portfolio.save();
+  await portfolio.populate('snapshot');
+  return portfolio;
 }
 
 export async function updateMyPortfolio(req, res, next) {
   try {
-    const portfolio = await prisma.portfolio.findUnique({
-      where: { ownerId: req.user.id },
-    });
+    const portfolio = await findOwnPortfolio(req.user.id);
     if (!portfolio) {
       throw new ApiError(
         404,
@@ -133,16 +135,15 @@ export async function updateMyPortfolio(req, res, next) {
 export async function updatePortfolioById(req, res, next) {
   try {
     const { id } = req.params;
-    const portfolio = await prisma.portfolio.findUnique({ where: { id } });
+    const portfolio = mongoose.isValidObjectId(id)
+      ? await Portfolio.findById(id)
+      : null;
     if (!portfolio) {
       throw new ApiError(404, 'PORTFOLIO_NOT_FOUND', 'Portfolio not found.');
     }
-    if (portfolio.ownerId !== req.user.id) {
-      throw new ApiError(
-        403,
-        'FORBIDDEN',
-        'You do not own this portfolio.'
-      );
+    // ownerId is an ObjectId, req.user.id a string -> compare as strings
+    if (String(portfolio.ownerId) !== String(req.user.id)) {
+      throw new ApiError(403, 'FORBIDDEN', 'You do not own this portfolio.');
     }
 
     const updated = await applyPortfolioPatch(portfolio, req.body);
@@ -154,9 +155,7 @@ export async function updatePortfolioById(req, res, next) {
 
 export async function syncMyPortfolio(req, res, next) {
   try {
-    const portfolio = await prisma.portfolio.findUnique({
-      where: { ownerId: req.user.id },
-    });
+    const portfolio = await findOwnPortfolio(req.user.id).select('_id').lean();
     if (!portfolio) {
       throw new ApiError(404, 'PORTFOLIO_NOT_FOUND', 'Generate a portfolio first.');
     }
@@ -166,7 +165,7 @@ export async function syncMyPortfolio(req, res, next) {
       : '';
 
     const result = await syncCreatorPortfolio({
-      portfolioId: portfolio.id,
+      portfolioId: portfolio._id,
       userToken,
       bypassCooldown: req.user.role === 'ADMIN',
     });
@@ -179,9 +178,7 @@ export async function syncMyPortfolio(req, res, next) {
 
 export async function publishMyPortfolio(req, res, next) {
   try {
-    const portfolio = await prisma.portfolio.findUnique({
-      where: { ownerId: req.user.id },
-    });
+    const portfolio = await findOwnPortfolio(req.user.id);
     if (!portfolio) {
       throw new ApiError(404, 'PORTFOLIO_NOT_FOUND', 'Generate a portfolio first.');
     }
@@ -192,40 +189,26 @@ export async function publishMyPortfolio(req, res, next) {
         `This portfolio was taken down by an admin: ${portfolio.takedownReason}`
       );
     }
+    if (portfolio.status === 'GENERATING') {
+      throw new ApiError(409, 'PORTFOLIO_GENERATING', 'Wait for generation to finish before publishing.');
+    }
 
     const desiredSlug = req.body?.slug || portfolio.slug || portfolio.githubUsername;
-    if (!desiredSlug || !/^[a-z0-9-]{3,30}$/.test(desiredSlug)) {
+    if (!desiredSlug || !SLUG_PATTERN.test(desiredSlug)) {
       throw new ApiError(
         400,
         'INVALID_SLUG',
         'Provide a valid slug (3-30 lowercase alphanumeric characters or hyphens).'
       );
     }
+    await assertSlugAvailable(desiredSlug, portfolio._id);
 
-    const conflict = await prisma.portfolio.findUnique({
-      where: { slug: desiredSlug },
-      select: { id: true },
-    });
-    if (conflict && conflict.id !== portfolio.id) {
-      const suggestions = await suggestAvailableSlugs(desiredSlug);
-      throw new ApiError(
-        409,
-        'SLUG_TAKEN',
-        `Slug '${desiredSlug}' is already taken.`,
-        suggestions.map((s) => ({ suggestion: s }))
-      );
-    }
+    portfolio.slug = desiredSlug;
+    portfolio.status = 'PUBLISHED';
+    await portfolio.save();
+    await portfolio.populate('snapshot');
 
-    const updated = await prisma.portfolio.update({
-      where: { id: portfolio.id },
-      data: {
-        slug: desiredSlug,
-        status: 'PUBLISHED',
-      },
-      include: { snapshot: true },
-    });
-
-    return ok(res, { portfolio: updated }, 'Portfolio published.');
+    return ok(res, { portfolio }, 'Portfolio published.');
   } catch (err) {
     next(err);
   }
@@ -233,32 +216,30 @@ export async function publishMyPortfolio(req, res, next) {
 
 export async function unpublishMyPortfolio(req, res, next) {
   try {
-    const portfolio = await prisma.portfolio.findUnique({
-      where: { ownerId: req.user.id },
-    });
+    const portfolio = await findOwnPortfolio(req.user.id);
     if (!portfolio) {
       throw new ApiError(404, 'PORTFOLIO_NOT_FOUND', 'Portfolio not found.');
     }
 
-    const updated = await prisma.portfolio.update({
-      where: { id: portfolio.id },
-      data: {
-        status: portfolio.status === 'TAKEN_DOWN' ? 'TAKEN_DOWN' : 'READY',
-      },
-      include: { snapshot: true },
-    });
+    if (portfolio.status !== 'TAKEN_DOWN') {
+      portfolio.status = 'READY';
+      await portfolio.save();
+    }
+    await portfolio.populate('snapshot');
 
-    return ok(res, { portfolio: updated }, 'Portfolio unpublished.');
+    return ok(res, { portfolio }, 'Portfolio unpublished.');
   } catch (err) {
     next(err);
   }
 }
 
+/**
+ * Last-30-days analytics. Counting is done inside MongoDB with an aggregation
+ * pipeline instead of loading every event into Node.
+ */
 export async function getMyAnalytics(req, res, next) {
   try {
-    const portfolio = await prisma.portfolio.findUnique({
-      where: { ownerId: req.user.id },
-    });
+    const portfolio = await findOwnPortfolio(req.user.id).select('projects').lean();
     if (!portfolio) {
       return ok(res, {
         totals: { views: 0, resumeDownloads: 0, projectClicks: 0 },
@@ -269,74 +250,72 @@ export async function getMyAnalytics(req, res, next) {
     }
 
     const since = new Date(Date.now() - 30 * 86400000);
-    const events = await prisma.event.findMany({
-      where: {
-        portfolioId: portfolio.id,
-        at: { gte: since },
+    const match = { portfolioId: portfolio._id, at: { $gte: since } };
+
+    const [facets] = await Event.aggregate([
+      { $match: match },
+      {
+        $facet: {
+          totals: [{ $group: { _id: '$type', count: { $sum: 1 } } }],
+          daily: [
+            {
+              $group: {
+                _id: { $dateToString: { format: '%Y-%m-%d', date: '$at' } },
+                views: { $sum: { $cond: [{ $eq: ['$type', 'VIEW'] }, 1, 0] } },
+                downloads: {
+                  $sum: { $cond: [{ $eq: ['$type', 'RESUME_DOWNLOAD'] }, 1, 0] },
+                },
+                clicks: {
+                  $sum: { $cond: [{ $eq: ['$type', 'PROJECT_CLICK'] }, 1, 0] },
+                },
+              },
+            },
+            { $sort: { _id: 1 } },
+          ],
+          topProjects: [
+            { $match: { type: 'PROJECT_CLICK', projectId: { $ne: null } } },
+            { $group: { _id: '$projectId', clicks: { $sum: 1 } } },
+            { $sort: { clicks: -1 } },
+            { $limit: 6 },
+          ],
+          referrers: [
+            { $match: { type: 'VIEW' } },
+            { $group: { _id: { $ifNull: ['$referrer', 'direct'] }, count: { $sum: 1 } } },
+            { $sort: { count: -1 } },
+            { $limit: 8 },
+          ],
+        },
       },
-      orderBy: { at: 'asc' },
-    });
+    ]);
 
-    const dailyMap = new Map();
-    const projectClickMap = new Map();
-    const referrerMap = new Map();
-    let views = 0;
-    let resumeDownloads = 0;
-    let projectClicks = 0;
-
-    for (const ev of events) {
-      const day = ev.at.toISOString().slice(0, 10);
-      if (!dailyMap.has(day)) {
-        dailyMap.set(day, { date: day, views: 0, downloads: 0, clicks: 0 });
-      }
-      const bucket = dailyMap.get(day);
-
-      if (ev.type === 'VIEW') {
-        views += 1;
-        bucket.views += 1;
-        const ref = ev.referrer || 'direct';
-        referrerMap.set(ref, (referrerMap.get(ref) || 0) + 1);
-      } else if (ev.type === 'RESUME_DOWNLOAD') {
-        resumeDownloads += 1;
-        bucket.downloads += 1;
-      } else if (ev.type === 'PROJECT_CLICK') {
-        projectClicks += 1;
-        bucket.clicks += 1;
-        if (ev.projectId) {
-          projectClickMap.set(
-            ev.projectId,
-            (projectClickMap.get(ev.projectId) || 0) + 1
-          );
-        }
-      }
-    }
-
-    const projectsById = new Map(
-      (Array.isArray(portfolio.projects) ? portfolio.projects : []).map((p) => [
-        p.id,
-        p.title,
-      ])
+    const totalsByType = Object.fromEntries(
+      facets.totals.map((t) => [t._id, t.count])
+    );
+    const titleById = new Map(
+      (portfolio.projects || []).map((p) => [String(p.id), p.title])
     );
 
-    const topProjects = Array.from(projectClickMap.entries())
-      .map(([projectId, clicks]) => ({
-        projectId,
-        title: projectsById.get(projectId) || projectId,
-        clicks,
-      }))
-      .sort((a, b) => b.clicks - a.clicks)
-      .slice(0, 6);
-
-    const referrers = Array.from(referrerMap.entries())
-      .map(([referrer, count]) => ({ referrer, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 8);
-
     return ok(res, {
-      totals: { views, resumeDownloads, projectClicks },
-      viewsSeries: Array.from(dailyMap.values()),
-      topProjects,
-      referrers,
+      totals: {
+        views: totalsByType.VIEW || 0,
+        resumeDownloads: totalsByType.RESUME_DOWNLOAD || 0,
+        projectClicks: totalsByType.PROJECT_CLICK || 0,
+      },
+      viewsSeries: facets.daily.map((d) => ({
+        date: d._id,
+        views: d.views,
+        downloads: d.downloads,
+        clicks: d.clicks,
+      })),
+      topProjects: facets.topProjects.map((p) => ({
+        projectId: p._id,
+        title: titleById.get(String(p._id)) || p._id,
+        clicks: p.clicks,
+      })),
+      referrers: facets.referrers.map((r) => ({
+        referrer: r._id,
+        count: r.count,
+      })),
     });
   } catch (err) {
     next(err);

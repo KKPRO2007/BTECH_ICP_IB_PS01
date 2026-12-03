@@ -1,4 +1,5 @@
 import { prisma } from '../config/db.js';
+import { generateResumePdfBuffer } from '../services/pdf.service.js';
 import { syncCreatorPortfolio } from '../services/sync.service.js';
 import { decryptToken } from '../utils/crypto.js';
 import { ApiError, ok } from '../utils/errors.js';
@@ -36,6 +37,33 @@ export async function getMyPortfolio(req, res, next) {
       portfolio: portfolio || null,
       latestGeneration: latestGeneration || null,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/** Generates a private draft resume; it never records public visitor analytics. */
+export async function downloadMyResumePdf(req, res, next) {
+  try {
+    const portfolio = await prisma.portfolio.findUnique({
+      where: { ownerId: req.user.id },
+      include: { snapshot: true },
+    });
+    if (!portfolio) {
+      throw new ApiError(404, 'PORTFOLIO_NOT_FOUND', 'Generate a portfolio before creating a resume.');
+    }
+    if (portfolio.status === 'GENERATING') {
+      throw new ApiError(409, 'PORTFOLIO_GENERATING', 'Your portfolio is still being generated. Try again shortly.');
+    }
+
+    const pdfBuffer = await generateResumePdfBuffer(portfolio);
+    const baseName = String(portfolio.slug || portfolio.githubUsername || 'gitfolio-resume')
+      .replace(/[^a-z0-9-]/gi, '-')
+      .replace(/^-+|-+$/g, '') || 'gitfolio-resume';
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${baseName}-resume.pdf"`);
+    res.setHeader('Cache-Control', 'private, no-store');
+    return res.send(pdfBuffer);
   } catch (err) {
     next(err);
   }

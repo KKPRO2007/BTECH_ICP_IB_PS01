@@ -1,5 +1,6 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import {
   Download,
   ExternalLink,
@@ -36,9 +37,12 @@ export function BentoTemplate({ portfolio, onProjectClick }: TemplateProps) {
 
   return (
     <div
-      className={`min-h-screen ${fontClass} ${
+      className={`portfolio-ambient-bg ${
+        isDark ? '' : 'portfolio-ambient-light'
+      } min-h-screen ${fontClass} ${
         isDark ? 'bg-[#090B10] text-slate-100' : 'bg-slate-100 text-slate-900'
       }`}
+      style={{ '--portfolio-ambient-accent': accent } as CSSProperties}
     >
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         {/* Bento Top Grid */}

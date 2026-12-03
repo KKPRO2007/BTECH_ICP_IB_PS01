@@ -78,7 +78,7 @@ function SignupContent() {
         </>
       }
     >
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+      <form method="post" onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <AuthField id="signup-name" label="Full name" error={errors.name?.message}>
           <input
             id="signup-name"

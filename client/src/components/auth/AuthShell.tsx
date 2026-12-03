@@ -30,7 +30,7 @@ export function AuthShell({
   return (
     <div className="min-h-screen bg-shell text-ink">
       <Navbar />
-      <main className="mx-auto grid min-h-[calc(100vh-61px)] max-w-6xl items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2">
+      <main className="mx-auto grid min-h-[calc(100vh-61px)] max-w-[1400px] items-center gap-10 px-4 py-10 sm:px-6 lg:px-10 lg:grid-cols-2">
         <section className="relative hidden h-full min-h-[460px] overflow-hidden rounded-3xl border border-line bg-surface/60 lg:block">
           <div className="grid-backdrop absolute inset-0" />
           <FloatingCore className="absolute inset-0" />

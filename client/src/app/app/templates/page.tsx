@@ -67,7 +67,7 @@ export default function TemplatesPage() {
   return (
     <div className="min-h-screen bg-shell text-ink">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="w-full mx-auto max-w-[1760px] px-4 py-8 sm:px-6 lg:px-10 2xl:px-16">
         <h1 className="headline-display text-4xl text-white sm:text-5xl">Portfolio Templates</h1>
         <p className="mt-1 text-sm text-ink/65">
           Preview and switch layouts anytime. Your bio, projects, and manual edits

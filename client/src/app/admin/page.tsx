@@ -123,7 +123,7 @@ export default function AdminPage() {
   return (
     <div className="min-h-screen bg-shell text-ink">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="w-full mx-auto max-w-[1760px] px-4 py-8 sm:px-6 lg:px-10 2xl:px-16">
         <div className="flex items-center gap-2">
           <Shield className="h-6 w-6 text-accent" />
           <h1 className="headline-display text-4xl text-white sm:text-5xl">Admin Console</h1>

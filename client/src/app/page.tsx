@@ -160,13 +160,13 @@ export default function LandingPage() {
         <div className="grid-backdrop pointer-events-none absolute inset-0 -z-20" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-shell to-transparent" />
 
-        <div className="mx-auto max-w-6xl px-4 pb-56 pt-16 sm:px-6 sm:pb-72 sm:pt-24">
+        <div className="w-full mx-auto max-w-[1760px] px-4 pb-56 pt-16 sm:px-6 lg:px-10 2xl:px-16 sm:pb-72 sm:pt-24">
           <span className="inline-flex animate-fade-up items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
             <Sparkles className="h-3.5 w-3.5" />
             GitHub → live portfolio + resume PDF in seconds
           </span>
 
-          <h1 className="headline-display mt-6 animate-fade-up text-[13vw] text-white [animation-delay:80ms] sm:text-7xl lg:text-8xl">
+          <h1 className="headline-display mt-6 animate-fade-up text-[13vw] text-white [animation-delay:80ms] sm:text-7xl lg:text-8xl 2xl:text-[9.5rem]">
             Turn your <span className="text-primary">GitHub</span>
             <br />
             into a <span className="text-primary">live portfolio</span>
@@ -235,7 +235,7 @@ export default function LandingPage() {
       </div>
 
       {/* How it works */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <section className="w-full mx-auto max-w-[1760px] px-4 py-20 sm:px-6 lg:px-10 2xl:px-16">
         <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">How it works</p>
         <h2 className="headline-display mt-3 text-5xl text-white sm:text-6xl">
           Four steps. <span className="text-primary">Zero busywork.</span>
@@ -261,7 +261,7 @@ export default function LandingPage() {
 
       {/* Templates */}
       <section className="border-y border-line bg-surface/40 px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-6xl">
+        <div className="w-full mx-auto max-w-[1760px]">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary">Templates</p>
@@ -290,7 +290,7 @@ export default function LandingPage() {
       </section>
 
       {/* Sample portfolios */}
-      <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+      <section className="w-full mx-auto max-w-[1760px] px-4 py-20 sm:px-6 lg:px-10 2xl:px-16">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <h2 className="headline-display text-5xl text-white sm:text-6xl">
             Live <span className="text-primary">portfolios</span>
@@ -318,7 +318,7 @@ export default function LandingPage() {
 
       {/* Stats */}
       <section className="border-y border-line bg-surface/40 px-4 py-14 sm:px-6">
-        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-8 lg:grid-cols-4">
+        <dl className="w-full mx-auto grid max-w-[1760px] grid-cols-2 gap-8 lg:grid-cols-4">
           {STATS.map((stat) => (
             <div key={stat.label}>
               <dt className="sr-only">{stat.label}</dt>
@@ -347,7 +347,7 @@ export default function LandingPage() {
 
       {/* CTA */}
       <section className="px-4 pb-20 sm:px-6">
-        <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-primary px-6 py-14 text-primary-ink sm:px-12">
+        <div className="w-full relative mx-auto max-w-[1760px] overflow-hidden rounded-3xl bg-primary px-6 py-14 text-primary-ink sm:px-12">
           <h2 className="headline-display max-w-2xl text-5xl sm:text-7xl">Your portfolio is one username away.</h2>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link

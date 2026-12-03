@@ -115,7 +115,7 @@ export default function CreatorDashboardPage() {
   return (
     <div className="min-h-screen bg-shell text-ink">
       <Navbar />
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <main className="w-full mx-auto max-w-[1760px] px-4 py-8 sm:px-6 lg:px-10 2xl:px-16">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="headline-display text-4xl text-white sm:text-5xl">Creator Dashboard</h1>

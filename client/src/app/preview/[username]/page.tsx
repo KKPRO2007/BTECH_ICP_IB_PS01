@@ -82,7 +82,7 @@ export default function PreviewPage() {
     <div>
       {/* Sticky Claim Banner */}
       <div className="sticky top-0 z-50 border-b border-primary/40 bg-shell/95 px-4 py-3 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+        <div className="w-full mx-auto flex max-w-[1760px] flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs sm:text-sm">
             <Sparkles className="h-4 w-4 text-accent" />
             <span className="text-white">

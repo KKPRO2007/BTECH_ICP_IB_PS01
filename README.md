@@ -18,8 +18,8 @@ Type a GitHub username. Get a live, customizable developer portfolio website and
 ---
 
 ## Live Links
-- **Frontend**: `http://localhost:3000` *(update with Vercel URL after deployment)*
-- **Backend API**: `http://localhost:5000/api/v1` *(update with Render/Railway URL after deployment)*
+- **Frontend**: `https://gitfolio-web.vercel.app`
+- **Backend API**: `https://gitfolio-api.vercel.app/api/v1`
 - **Demo Video**: `https://...` *(3–5 min end-to-end walkthrough + cache proof)*
 
 ---

@@ -44,6 +44,7 @@ import type {
 } from '@/types/portfolio';
 import { PortfolioRenderer } from '@/components/templates/PortfolioRenderer';
 import { createPortfolioZip } from '@/lib/static-export';
+import { downloadDraftResume } from '@/lib/resume';
 
 function SortableProjectCard({
   project,
@@ -188,6 +189,7 @@ export default function EditorPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [downloadingResume, setDownloadingResume] = useState(false);
   const [savedFlag, setSavedFlag] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -421,6 +423,18 @@ export default function EditorPage() {
     }
   }
 
+  async function handleResumeDownload() {
+    setDownloadingResume(true);
+    setError('');
+    try {
+      await downloadDraftResume();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to create your resume PDF.');
+    } finally {
+      setDownloadingResume(false);
+    }
+  }
+
   if (loading || !portfolio) {
     return (
       <div className="min-h-screen bg-shell text-ink">
@@ -487,6 +501,21 @@ export default function EditorPage() {
                 <Download className="h-3.5 w-3.5" />
               )}
               {exporting ? 'Exporting...' : 'Export ZIP'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleResumeDownload}
+              disabled={downloadingResume || saving}
+              title="Download an ATS-friendly PDF from your current saved portfolio"
+              className="inline-flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            >
+              {downloadingResume ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              {downloadingResume ? 'Creating PDF...' : 'Download Resume'}
             </button>
 
             <div className="flex rounded-lg border border-white/10 bg-shell p-0.5">
